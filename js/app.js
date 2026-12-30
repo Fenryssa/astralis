@@ -354,7 +354,7 @@ function pinBoard() {
   const feld = `<label for="board">Link zu deinem öffentlichen Board „${name}“</label><input id="board" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="pinterest.com/dein-name/board-name" value="${esc(url)}">
   <p id="board-fehler" class="fehler" role="alert"></p>
   <p class="zart">Kurze pin.it-Links gehen nicht. Öffne dein Board in Safari und kopiere die lange Adresse, oder tippe „dein-name/board-name“. Der Link bleibt auf diesem Gerät. Zum Anzeigen ruft die App Pinterest auf.</p>`;
-  if (!url) return `<details data-pinfeld><summary><b>Dein Pinterest-Board einbinden</b></summary>${feld}</details>`;
+  if (!url) return `<details data-pinfeld data-karte="s-board"${ansicht.offen.has('s-board') ? ' open' : ''}><summary><b>Dein Pinterest-Board einbinden</b></summary>${feld}</details>`;
   return `<h2 style="margin-top:18px">Dein Pinterest-Board</h2>
   <div class="pinboard"><a data-pin-do="embedBoard" data-pin-board-width="${breite}" data-pin-scale-width="${Math.floor(breite / 3) - 12}" data-pin-scale-height="520" href="${esc(url)}">Board auf Pinterest öffnen</a></div>
   <details><summary><b>Board-Link ändern</b></summary>${feld}<p class="zart">Feld leeren entfernt das Board.</p></details>`;
@@ -367,23 +367,26 @@ function stilAnsicht(k) {
   const raster = namen => `<div class="pins">${namen.map(n => `<img src="img/stil/${n}.webp" alt="" loading="lazy">`).join('')}</div>`;
   const anlass = S.anlass === 'anlass' ? 'besonderer Anlass' : 'Alltag';
   const lang = S.stufe === 'experte';
+  const klapp = (nr, titelText, inhalt) => `<details data-karte="${nr}"${ansicht.offen.has(nr) ? ' open' : ''}><summary><b>${titelText}</b></summary>${inhalt}</details>`;
   const karten = stellen.map(([wer, z]) => {
     const s = STIL[z], zeilen = [['Teile', s.teile], ['Stoffe', s.stoffe]].concat(lang ? [['Zubehör', s.zubehoer], ['Haare und Make-up', s.beauty]] : []);
     const knoepfe = ['Outfit', 'Kleider und Stoffe', 'Schmuck', 'Haare und Make-up'].map((t, i) => `<a class="knopf" target="_blank" rel="noopener noreferrer" data-suche="${esc(s.suche[i])}" href="${esc(pinSuche(`${s.suche[i]} ${S.richtung} ${anlass}`))}">${t}</a>`).join('');
-    return `<h2 style="margin-top:22px">${wer} in ${ZEICHEN[z]}</h2>
+    return `<h2 style="margin-top:18px">${wer} in ${ZEICHEN[z]}</h2>
     <div class="farben">${s.farben.map(([n, c]) => `<span><i style="background:${c}"></i>${n.replace('weiss', 'weiß').replace('gruen', 'grün').replace('koenig', 'könig').replace('kuerbis', 'kürbis')}</span>`).join('')}</div>
-    ${zeilen.map(([t, v]) => `<p><b>${t}:</b> ${v}</p>`).join('')}
+    ${klapp('s-' + wer, 'Teile, Stoffe und Suche', `${zeilen.map(([t, v]) => `<p><b>${t}:</b> ${v}</p>`).join('')}
     ${BOARDS[z] ? raster(BOARDS[z]) : ''}
     <h3>Auf Pinterest suchen</h3><div class="suchknoepfe">${knoepfe}</div>
-    <p class="zart">Moderne Web-Quelle (Trend): <a target="_blank" rel="noopener noreferrer" href="${s.url}">Astrostyle, Stil für ${ZEICHEN[z]}</a></p>`;
+    <p class="zart">Moderne Web-Quelle (Trend): <a target="_blank" rel="noopener noreferrer" href="${s.url}">Astrostyle, Stil für ${ZEICHEN[z]}</a></p>`)}`;
   }).join('');
   return `${titel(k, 'Stil')}<section class="panel">
   ${schalter('anlass', [['alltag', 'Alltag'], ['anlass', 'Besonderer Anlass']], S.anlass)}
-  <label for="richtung">Deine Richtung (kommt in die Pinterest-Suche)</label><input id="richtung" type="text" value="${esc(S.richtung)}">
+  <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass].slice(0, 6))}
+  ${BOARDS[S.anlass].length > 6 ? klapp('s-bilder', `${BOARDS[S.anlass].length - 6} weitere Bilder`, raster(BOARDS[S.anlass].slice(6))) : ''}${karten}
+  <h2 style="margin-top:18px">Mehr</h2>
+  ${klapp('s-makeup', 'Make-up und Nägel', raster(BOARDS.makeup))}
+  ${klapp('s-haare', 'Haare', raster(BOARDS.haare))}
+  ${klapp('s-richtung', 'Pinterest-Suche anpassen', '<label for="richtung">Deine Richtung (kommt in die Suche)</label><input id="richtung" type="text" value="' + esc(S.richtung) + '">')}
   ${pinBoard()}
-  <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass])}
-  <details data-board><summary><b>Make-up und Nägel</b></summary>${raster(BOARDS.makeup)}</details>
-  <details data-board><summary><b>Haare</b></summary>${raster(BOARDS.haare)}</details>${karten}
   <p class="zart" style="margin-top:18px">Die Bilder sind KI-erzeugt und zeigen Stimmungen, keine Produkte. Die Quelle beschreibt Zeichen allgemein; die Anwendung auf Venus und Aszendent ist unsere Entscheidung.${lang ? '' : ' Mehr Details: oben auf Experte tippen.'} Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
