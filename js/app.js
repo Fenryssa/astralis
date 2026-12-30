@@ -7,6 +7,7 @@ import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
 import { LANG } from './lang.js';
 import { LANG_ZEICHEN, LANG_HAUS } from './lang2.js';
+import { LANG_ZEICHEN2, LANG_HAUS2 } from './lang3.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -105,11 +106,11 @@ function deutungAnsicht(k) {
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon);
   // Sonne und Mond nach Alan Leo, alle anderen nach Heindel. Pluto kennt keines der Bücher.
-  const imZeichen = (LANG[x.name] || LANG_ZEICHEN[x.name] || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
+  const imZeichen = (LANG[x.name] || LANG_ZEICHEN[x.name] || LANG_ZEICHEN2[x.name] || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
   const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
   let html = `<h3>Im Zeichen</h3>${imZeichen ? `${absaetze(imZeichen)}${quelle(q)}` : FEHLT}`;
   if (x.haus) {
-    const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [(LANG_HAUS[x.name] || HAUS_H[x.name])?.[x.haus - 1], 'heindel'];
+    const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [(LANG_HAUS[x.name] || LANG_HAUS2[x.name] || HAUS_H[x.name])?.[x.haus - 1], 'heindel'];
     html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `${absaetze(text)}${quelle(hq)}` : FEHLT);
   }
   const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
