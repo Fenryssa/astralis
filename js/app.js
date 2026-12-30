@@ -2,6 +2,7 @@ import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
 import { ASZENDENT, IM_ZEICHEN, IM_HAUS } from './deutungen.js';
+import { aspektText, transitText } from './verbindungen.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -111,7 +112,7 @@ function deutungAnsicht(k) {
   <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
   <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''} · symbolische Deutung</p>
   ${S.schule === 'klassisch' ? hell + modern : modern + hell}
-  ${nah.length ? `<h3>Verbindungen</h3>${nah.map(a => { const o = a.a.name === x.name ? a.b : a.a; return `<p><b>${a.name} ${o.name}</b>${S.stufe === 'experte' ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}<br>${a.art === 'spannung' ? 'Hier reibt sich etwas, und daraus entsteht Kraft' : a.art === 'fluss' ? 'Hier fließt es leicht' : 'Beides wirkt wie aus einem Guss'}. Hier begegnen sich: ${thema} und ${T.THEMA[o.name]}.</p>`; }).join('')}` : ''}
+  ${nah.length ? `<h3>Verbindungen</h3>${nah.map(a => { const o = a.a.name === x.name ? a.b : a.a; return `<p><b>${a.name} ${o.name}</b>${S.stufe === 'experte' ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}<br>${aspektText(x.name, o.name, a.art) || `${thema} begegnet hier: ${T.THEMA[o.name]}.`}</p>`; }).join('')}` : ''}
   <p class="zart" style="margin-top:18px">Positionen berechnet mit Astronomy Engine. Deutungen sind keine wissenschaftlichen Aussagen.</p></section>`;
 }
 
@@ -125,7 +126,7 @@ function transitAnsicht(k) {
   }
   treffer.sort((a, b) => a.orb - b.orb);
   return `${titel(k, 'Transite')}<section class="panel"><label for="tag" style="margin-top:0">Datum (12:00 Uhr Ortszeit)</label><input id="tag" type="date" value="${ansicht.tag}" min="1800-01-01" max="2200-12-31">
-  <h2 style="margin-top:18px">Persönliche Impulse</h2>${treffer.map(a => `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3><p>${T.TRANSIT[a.name]}. Berührt wird: ${T.THEMA[a.n.name]}.${a.n.haus ? ` Spürbar vielleicht bei: ${T.HAUS[a.n.haus - 1]}.` : ''}</p>`).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
+  <h2 style="margin-top:18px">Persönliche Impulse</h2>${treffer.map(a => `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3><p>${transitText(a.t.name, a.n.name)} <span class="zart">${T.TRANSIT[a.name]}.</span>${a.n.haus ? ` Spürbar vielleicht bei: ${T.HAUS[a.n.haus - 1]}.` : ''}</p>`).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 
 let K;
