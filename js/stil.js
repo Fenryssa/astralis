@@ -20,8 +20,10 @@ export const STIL = [
 ];
 
 export const BOARDS = {
-  alltag: ['alltag-strick', 'alltag-kette', 'alltag-boots', 'alltag-cardigan', 'alltag-auge', 'alltag-tasche', 'alltag-mantel', 'alltag-creolen', 'alltag-naegel', 'alltag-jeans', 'alltag-haar', 'alltag-duft'],
-  anlass: ['mond-auge', 'mond-flakons', 'mond-perlen', 'mond-himmel', 'mond-schimmer', 'mond-kerzen', 'mond-kette'],
+  alltag: ['gpt-alltag-1', 'gpt-alltag-2', 'gpt-alltag-3', 'gpt-alltag-4', 'gpt-alltag-5', 'gpt-alltag-6', 'gpt-alltag-7', 'gpt-alltag-8', 'gpt-alltag-9', 'gpt-alltag-10', 'gpt-alltag-11', 'gpt-alltag-12', 'alltag-strick', 'alltag-kette', 'alltag-boots', 'alltag-cardigan', 'alltag-auge', 'alltag-tasche', 'alltag-mantel', 'alltag-creolen', 'alltag-naegel', 'alltag-jeans', 'alltag-haar', 'alltag-duft'],
+  anlass: ['gpt-anlass-1', 'gpt-anlass-2', 'gpt-anlass-3', 'gpt-anlass-4', 'gpt-anlass-5', 'gpt-anlass-6', 'gpt-anlass-7', 'gpt-anlass-8', 'gpt-anlass-9', 'gpt-anlass-10', 'gpt-anlass-11', 'gpt-anlass-12', 'mond-auge', 'mond-flakons', 'mond-perlen', 'mond-himmel', 'mond-schimmer', 'mond-kerzen', 'mond-kette'],
+  makeup: ['gpt-makeup-1', 'gpt-makeup-2', 'gpt-makeup-3', 'gpt-makeup-4', 'gpt-makeup-5', 'gpt-makeup-6', 'gpt-makeup-7', 'gpt-makeup-8', 'gpt-makeup-9', 'gpt-makeup-10', 'gpt-makeup-11', 'gpt-makeup-12'],
+  haare: ['gpt-haare-1', 'gpt-haare-2', 'gpt-haare-3', 'gpt-haare-4', 'gpt-haare-5', 'gpt-haare-6', 'gpt-haare-7', 'gpt-haare-8', 'gpt-haare-9'],
   3: ['perl-seide', 'perl-kette', 'perl-bluse', 'perl-haar', 'perl-ringe', 'perl-kleid', 'perl-naegel', 'perl-muschel'],
   2: ['poet-strick', 'poet-ringe', 'poet-streifen', 'poet-blazer', 'poet-naegel', 'poet-buecher', 'poet-tasche'],
 };

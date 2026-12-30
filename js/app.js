@@ -39,7 +39,7 @@ function laden() {
     profile: (s.profile || []).filter(gueltig), aktiv: s.aktiv || 'beispiel',
     stufe: s.stufe === 'experte' ? 'experte' : 'basis', schule: s.schule === 'klassisch' ? 'klassisch' : 'modern',
     linien: s.linien !== false, grade: s.grade !== false,
-    anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' ? s.richtung : 'dunkel bordeaux gold',
+    anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
@@ -287,7 +287,9 @@ function stilAnsicht(k) {
   ${schalter('anlass', [['alltag', 'Alltag'], ['anlass', 'Besonderer Anlass']], S.anlass)}
   <label for="richtung">Deine Richtung (kommt in die Pinterest-Suche)</label><input id="richtung" type="text" value="${esc(S.richtung)}">
   ${pinBoard()}
-  <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass])}${karten}
+  <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass])}
+  <details data-board><summary><b>Make-up und Nägel</b></summary>${raster(BOARDS.makeup)}</details>
+  <details data-board><summary><b>Haare</b></summary>${raster(BOARDS.haare)}</details>${karten}
   <p class="zart" style="margin-top:18px">Die Bilder sind KI-erzeugt und zeigen Stimmungen, keine Produkte. Die Quelle beschreibt Zeichen allgemein; die Anwendung auf Venus und Aszendent ist unsere Entscheidung.${lang ? '' : ' Mehr Details: oben auf Experte tippen.'} Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
