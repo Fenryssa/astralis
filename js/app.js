@@ -4,6 +4,8 @@ import * as T from './texte.js';
 import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
 import { langAspekt } from './lang4.js';
 import * as H from './haeuser.js';
+import * as A from './analyse.js';
+import * as AT from './analysetexte.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
@@ -101,7 +103,7 @@ const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target=
 const absaetze = t => t.split('\n\n').map(a => `<p>${a}</p>`).join('');
 const FEHLT = '<p class="zart">Dafür habe ich noch keine gelesene Quelle, deshalb steht hier kein Text.</p>';
 
-const deutungReiter = () => `<div class="reiter" role="tablist">${[['planeten', 'Planeten'], ['haeuser', '12 Häuser']].map(([id, t]) => `<button role="tab" data-deutung="${id}" aria-selected="${ansicht.deutung === id}">${t}</button>`).join('')}</div>`;
+const deutungReiter = () => `<div class="reiter" role="tablist">${[['planeten', 'Planeten'], ['haeuser', '12 Häuser'], ['analyse', 'Analyse']].map(([id, t]) => `<button role="tab" data-deutung="${id}" aria-selected="${ansicht.deutung === id}">${t}</button>`).join('')}</div>`;
 
 function hausKarte(k, i, lang) {
   const nr = i + 1, z = zeichen(k.spitzen[i]), herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
@@ -141,7 +143,45 @@ function haeuserAnsicht(k) {
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
+function analyseAnsicht(k) {
+  const l = S.stufe === 'experte' ? 1 : 0;
+  const { el, qu } = A.verteilung(k.planeten);
+  const balance = (namen, gruppen, texte) => {
+    const max = Math.max(...gruppen.map(g => g.length));
+    return gruppen.map((g, i) => `<p><b>${namen[i]}: ${g.length}</b> <span class="zart">${g.join(', ') || 'keine'}</span></p>`).join('')
+      + gruppen.map((g, i) => g.length === max ? `<p><b>Schwerpunkt ${namen[i]}.</b> ${texte[i][l]}</p>` : '').join('') + quelle('leoHaeuser');
+  };
+  let html = `<h3>Elemente</h3>${balance(A.ELEMENTE, el, AT.ELEMENT_TEXT)}<h3>Qualitäten</h3>${balance(A.QUALITAETEN, qu, AT.QUALITAET_TEXT)}`;
+
+  if (k.achsen) {
+    const herr = T.HERRSCHER[zeichen(k.achsen.asc)], h = k.planeten.find(x => x.name === herr);
+    html += `<h3>Chart-Herrscher: ${herr}</h3><p>${herr} regiert deinen Aszendenten ${ZEICHEN[zeichen(k.achsen.asc)]} und steht in ${ZEICHEN[zeichen(h.lon)]} im ${h.haus}. Haus. Von dort wird mitgelenkt, wie du auftrittst: ${H.LENKT[h.haus - 1]}.</p>${quelle('zain')}`;
+  }
+
+  const w = k.planeten.flatMap(x => A.wuerden(x.name, x.lon).map(art => ({ x, art })));
+  html += '<h3>Würden</h3>' + (w.length ? w.map(({ x, art }) => `<p><b>${x.name} in ${ZEICHEN[zeichen(x.lon)]}: ${art}.</b> ${AT.WUERDE_INFO[art]}</p>`).join('') : '<p>Kein Planet steht in Domizil, Erhöhung, Exil oder Fall.</p>') + quelle('leoHaeuser');
+
+  const rez = A.rezeptionen(k.planeten);
+  html += '<h3>Gegenseitige Rezeption</h3>' + (rez.length ? rez.map(([a, b]) => `<p><b>${a} und ${b}</b> stehen jeweils im Zeichen des anderen. Die Lebensbereiche ihrer Häuser unterstützen sich.</p>`).join('') : '<p>Keine.</p>') + quelle('zain');
+
+  html += '<h3>Aspektfiguren</h3>';
+  const fig = A.figuren(k.planeten);
+  if (!fig.length) html += '<p>Keine Figur mit den zehn Planeten.</p>';
+  for (const f of fig) {
+    const t = AT.FIGUR_TEXT[f.art];
+    html += `<p><b>${f.art}${f.zeichen !== undefined ? ' in ' + ZEICHEN[f.zeichen] : ''}</b> <span class="zart">${f.planeten.join(', ')}${f.spitze ? ' · Spitze: ' + f.spitze : ''}</span></p>${t ? `<p>${t[l]}</p>${quelle('zain')}` : FEHLT}`;
+  }
+
+  if (l) html += '<h3>Herrscherketten</h3><p class="zart">Jeder Planet verweist auf den Herrscher seines Zeichens. Die Kette endet, wo sie sich wiederholt.</p>'
+    + k.planeten.filter(x => x.name !== 'Mondknoten').map(x => { const c = A.kette(x.name, k.planeten); return `<p>${c.weg.join(' → ')}${c.zurueck === c.weg.at(-1) ? ' <span class="zart">(eigenes Zeichen)</span>' : ` → ${c.zurueck}`}</p>`; }).join('');
+
+  return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
+  <p class="zart">${l ? 'Ausführlich.' : 'Kurz erklärt. Mehr mit Experte oben.'}${S.schule === 'klassisch' ? ' Klassisch: nur die sieben alten Planeten.' : ''}</p>${html}
+  <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Astrologie ist keine Wissenschaft.</p></section>`;
+}
+
 function deutungAnsicht(k) {
+  if (ansicht.deutung === 'analyse') return analyseAnsicht(k);
   if (ansicht.deutung === 'haeuser') return haeuserAnsicht(k);
   const namen = k.planeten.map(x => x.name).concat(k.achsen ? ['Aszendent'] : []);
   if (!namen.includes(ansicht.planet)) ansicht.planet = 'Sonne';
