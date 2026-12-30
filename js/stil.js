@@ -20,7 +20,7 @@ export const STIL = [
 ];
 
 export const BOARDS = {
-  alltag: ['mond-kette', 'poet-blazer', 'mond-naegel', 'mond-schal', 'mond-ohrringe', 'poet-tasche'],
+  alltag: ['alltag-strick', 'alltag-kette', 'alltag-boots', 'alltag-cardigan', 'alltag-auge', 'alltag-tasche', 'alltag-mantel', 'alltag-creolen', 'alltag-naegel', 'alltag-jeans', 'alltag-haar', 'alltag-duft'],
   anlass: ['mond-auge', 'mond-flakons', 'mond-perlen', 'mond-himmel', 'mond-schimmer', 'mond-kerzen', 'mond-kette'],
   3: ['perl-seide', 'perl-kette', 'perl-bluse', 'perl-haar', 'perl-ringe', 'perl-kleid', 'perl-naegel', 'perl-muschel'],
   2: ['poet-strick', 'poet-ringe', 'poet-streifen', 'poet-blazer', 'poet-naegel', 'poet-buecher', 'poet-tasche'],
