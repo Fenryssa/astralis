@@ -105,12 +105,14 @@ function deutungAnsicht(k) {
   const istAsz = ansicht.planet === 'Aszendent';
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon);
+  // Der Schalter oben wählt die Länge: Basis = kurz, Experte = ausführlich
+  const lang = S.stufe === 'experte';
   // Sonne und Mond nach Alan Leo, alle anderen nach Heindel. Pluto kennt keines der Bücher.
-  const imZeichen = (LANG[x.name] || LANG_ZEICHEN[x.name] || LANG_ZEICHEN2[x.name] || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
+  const imZeichen = (lang && (LANG[x.name] || LANG_ZEICHEN[x.name] || LANG_ZEICHEN2[x.name]) || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
   const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
   let html = `<h3>Im Zeichen</h3>${imZeichen ? `${absaetze(imZeichen)}${quelle(q)}` : FEHLT}`;
   if (x.haus) {
-    const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [(LANG_HAUS[x.name] || LANG_HAUS2[x.name] || HAUS_H[x.name])?.[x.haus - 1], 'heindel'];
+    const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [(lang && (LANG_HAUS[x.name] || LANG_HAUS2[x.name]) || HAUS_H[x.name])?.[x.haus - 1], 'heindel'];
     html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `${absaetze(text)}${quelle(hq)}` : FEHLT);
   }
   const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
@@ -124,7 +126,7 @@ function deutungAnsicht(k) {
   }).join('') + quelle('sepharial');
   return `${titel(k, 'Deutung')}<section class="panel">
   <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
-  <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p>${html}
+  <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p><p class="zart">${lang ? 'Ausführliche Erklärung. Kurz und leicht: oben auf Basis tippen.' : 'Kurze Erklärung. Ausführlich: oben auf Experte tippen.'}</p>${html}
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
