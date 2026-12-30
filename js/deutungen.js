@@ -29,6 +29,11 @@ export const QUELLEN = {
   davison: { text: 'Moderne Web-Quelle: Augurine, Davison und Composite', url: 'https://www.augurine.com/learn/davison-vs-composite-chart' },
   astrokarte: { text: 'Moderne Web-Quelle: Almanac, Astrocartography', url: 'https://www.almanac.com/astrocartography-explained-find-your-best-places-live' },
   astrokarte2: { text: 'Moderne Web-Quelle: Prokerala, Linien und Winkel', url: 'https://www.prokerala.com/astrology/understanding-the-lines-and-angles-on-your-astrocartography-map.htm' },
+  horary: { text: 'Moderne Web-Quelle: Wikipedia (englisch), Horary astrology', url: 'https://en.wikipedia.org/wiki/Horary_astrology' },
+  horary2: { text: 'Moderne Web-Quelle: Kerykeion, Horary Significators', url: 'https://kerykeion.net/content/learn-astrology/horary-significators' },
+  wahl: { text: 'Moderne Web-Quelle: Kerykeion, Electional Principles', url: 'https://kerykeion.net/content/learn-astrology/branches-electional-principles' },
+  rekt: { text: 'Moderne Web-Quelle: Kerykeion, Rectification mit Solar Arc', url: 'https://kerykeion.net/content/learn-astrology/rectification-solar-arc-method' },
+  rekt2: { text: 'Moderne Web-Quelle: Kerykeion, Rectification mit Transiten', url: 'https://kerykeion.net/content/learn-astrology/rectification-transit-method' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

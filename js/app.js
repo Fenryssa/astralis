@@ -2,6 +2,8 @@ import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
 import { orteAnsicht, weltLaden, alleOrte } from './orteansicht.js';
 import { ZIELE, KOERPER } from './orte.js';
+import { fragenAnsicht } from './fragenansicht.js';
+import { EREIGNISSE } from './wahl.js';
 import { paarAnsicht, ARTEN } from './paaransicht.js';
 import { zeitAnsicht } from './zeitansicht.js';
 import { rad, stern, icon } from './rad.js';
@@ -50,12 +52,14 @@ function laden() {
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
     orte: (Array.isArray(s.orte) ? s.orte : []).filter(o => o && typeof o.name === 'string' && Number.isFinite(o.lat) && Number.isFinite(o.lon)).slice(0, 30),
     linienPlaneten: Array.isArray(s.linienPlaneten) ? s.linienPlaneten.filter(n => KOERPER.some(x => x[0] === n)) : ['Sonne', 'Mond', 'Venus', 'Jupiter'],
+    frageOrt: typeof s.frageOrt === 'string' ? s.frageOrt : '',
+    ereignisse: Object.fromEntries(Object.entries(s.ereignisse || {}).map(([id, l]) => [id, (Array.isArray(l) ? l : []).filter(e => e && EREIGNISSE[e.art] && /^\d{4}-\d{2}-\d{2}$/.test(e.datum))])),
     partner: typeof s.partner === 'string' ? s.partner : null, beziehung: ARTEN.some(x => x[0] === s.beziehung) ? s.beziehung : 'liebe',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', ort: null, ziel: 'liebe', wzoom: 2, jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', fragen: 'frage', frage: null, anlassZeit: 'liebe', suche: null, termine: [], eingrenzen: null, ort: null, ziel: 'liebe', wzoom: 2, jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -90,7 +94,7 @@ const schalter = (art, werte, aktiv) => `<div class="schalter">${werte.map(([w, 
 const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function kopf() {
-  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['orte', 'globe', 'Orte'], ['stil', 'spark', 'Stil']];
+  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['orte', 'globe', 'Orte'], ['fragen', 'ask', 'Fragen'], ['stil', 'spark', 'Stil']];
   return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#c3c9d6"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
@@ -401,6 +405,32 @@ async function ortMerken() {
   } catch { fehler.textContent = 'Die Suche braucht gerade Internet.'; }
 }
 
+const fragenSeite = k => `${titel(k, 'Fragen')}<section class="panel">${fragenAnsicht({ S, ansicht, ich: k.p, esc, quelle })}</section>`;
+const wert = id => document.getElementById(id)?.value ?? '';
+
+// Knöpfe im Reiter "Fragen"
+function fragenAktion(aktion) {
+  const ich = profil();
+  if (aktion === 'fragen') {
+    const liste = [{ name: `Geburtsort (${ich.ort})`, lat: ich.lat, lon: ich.lon }, ...alleOrte(S)];
+    const o = liste.find(x => x.name === wert('frageort')) || liste[0];
+    ansicht.frage = { t: Date.now(), lat: o.lat, lon: o.lon, haus: +wert('fragehaus'), text: wert('fragetext').trim() };
+  } else if (aktion === 'zeiten-suchen') {
+    if (!wert('suchvon')) return;
+    ansicht.suche = { von: wert('suchvon'), tage: +wert('suchtage') };
+  } else if (aktion === 'termin-dazu') {
+    if (wert('termin')) ansicht.termine = [...ansicht.termine, wert('termin')].slice(-4);
+  } else if (aktion === 'termine-leeren') ansicht.termine = [];
+  else if (aktion === 'ereignis-dazu') {
+    const datum = wert('ereignisdatum');
+    if (!datum || datum < ich.datum) return void (document.getElementById('ereignisfehler').textContent = 'Bitte wähle ein Datum nach deiner Geburt.');
+    S.ereignisse[ich.id] = [...(S.ereignisse[ich.id] || []), { art: wert('ereignisart'), datum }].sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 30);
+    sichern();
+  } else if (aktion === 'eingrenzen') ansicht.eingrenzen = { von: wert('gvon') || '00:00', bis: wert('gbis') || '23:59' };
+  zeichnen();
+}
+const FRAGEN_AKTIONEN = ['fragen', 'zeiten-suchen', 'termin-dazu', 'termine-leeren', 'ereignis-dazu', 'eingrenzen'];
+
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
   if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
@@ -485,7 +515,7 @@ function filtern() {
 }
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, orte: orteSeite, stil: stilAnsicht };
+  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, orte: orteSeite, fragen: fragenSeite, stil: stilAnsicht };
   if (ansicht.tab === 'orte') weltLaden().then(() => { const w = document.getElementById('welt')?.firstElementChild; if (w && !w.getAttribute('d')) zeichnen(); }).catch(() => {});
   const links = document.querySelector('.kartenrahmen')?.scrollLeft;
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
@@ -607,6 +637,9 @@ document.addEventListener('click', e => {
   else if (d.wzoom) ansicht.wzoom = Math.min(4, Math.max(1, ansicht.wzoom + +d.wzoom));
   else if (d.gemerkt) return waehleOrt(S.orte[+d.gemerkt]);
   else if (d.stadt) { waehleOrt(alleOrte(S)[+d.stadt]); return document.querySelector('.kartenrahmen').scrollIntoView(); }
+  else if (d.fragen) ansicht.fragen = d.fragen;
+  else if (FRAGEN_AKTIONEN.includes(d.aktion)) return fragenAktion(d.aktion);
+  else if (d.ereignisweg) { S.ereignisse[profil().id].splice(+d.ereignisweg, 1); }
   else if (d.aktion === 'ort-merken') return ortMerken();
   else if (d.aktion === 'ort-weg') { S.orte = S.orte.filter(o => o.name !== ansicht.ort.name); ansicht.ort = null; }
   else if (d.beziehung) S.beziehung = d.beziehung;
@@ -650,6 +683,8 @@ document.addEventListener('change', e => {
     S.boards[S.anlass] = url; sichern(); zeichnen();
   }
   else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.id === 'frageort') { S.frageOrt = t.value; sichern(); }
+  else if (t.id === 'anlasszeit') { ansicht.anlassZeit = t.value; zeichnen(); }
   else if (t.id === 'partner') { S.partner = t.value; sichern(); zeichnen(); }
   else if (t.id === 'kalfilter') { ansicht.kalfilter = t.value; zeichnen(); }
   else if (t.id === 'haeuserwahl') { S.haeuser = t.value; sichern(); zeichnen(); }
