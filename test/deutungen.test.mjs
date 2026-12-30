@@ -4,9 +4,10 @@ import { IM_ZEICHEN, aspektText } from '../js/deutungen.js';
 import { ZEICHEN_H, HAUS_H } from '../js/heindel.js';
 import { TRANSIT_HAUS } from '../js/leo.js';
 import { KNOTEN_HAUS, TRANSIT_BRINGT } from '../js/rest.js';
+import { LANG } from '../js/lang.js';
 
 test('Jede Tabelle hat zwölf eigene Texte pro Planet', () => {
-  for (const t of [IM_ZEICHEN, ZEICHEN_H, HAUS_H, TRANSIT_HAUS])
+  for (const t of [IM_ZEICHEN, ZEICHEN_H, HAUS_H, TRANSIT_HAUS, LANG])
     for (const [n, liste] of Object.entries(t)) assert.equal(new Set(liste.filter(Boolean)).size, 12, n);
 });
 test('Alle Planeten außer Pluto haben Zeichen- und Haustexte', () => {

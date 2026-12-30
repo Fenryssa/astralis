@@ -1,7 +1,7 @@
 // Jeder Text hier beruht auf einer gelesenen Quelle und ist in eigenen Worten stark gekürzt.
 // Aussagen der alten Bücher zu Tod, Krankheit und Unglück sind weggelassen. Wo nichts steht, fehlt eine Quelle.
 export const QUELLEN = {
-  leoSonne: { text: 'Alan Leo, Astrology for All (1899), Kapitel zur Sonne in den Zeichen', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
+  leoSonne: { text: 'Alan Leo, Astrology for All (1899), Kapitel IV bis XV (Sonne in den Zeichen)', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
   leoMond: { text: 'Alan Leo, Astrology for All (1899), Kapitel zum Mond in den Zeichen', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
   heindel: { text: 'Max und Augusta Foss Heindel, The Message of the Stars (3. Aufl., 1918)', url: 'https://archive.org/details/messagestarsane00heingoog' },
   leoTransit: { text: 'Alan Leo, The Progressed Horoscope (1906), Kapitel über Transite', url: 'https://archive.org/details/bub_gb_OY7ZLx4jQmcC' },

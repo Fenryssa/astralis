@@ -1,6 +1,6 @@
 // Erst Netz, sonst Zwischenspeicher: Updates kommen sofort an, offline läuft die App trotzdem.
-const CACHE = 'astralis-6';
-const DATEIEN = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/astro.js', 'js/rad.js', 'js/texte.js', 'js/deutungen.js', 'js/heindel.js', 'js/leo.js', 'js/rest.js', 'vendor/astronomy.js', 'fonts/serif.woff2', 'fonts/sans.woff2', 'manifest.webmanifest', 'icons/icon-180.png'];
+const CACHE = 'astralis-7';
+const DATEIEN = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/astro.js', 'js/rad.js', 'js/texte.js', 'js/deutungen.js', 'js/heindel.js', 'js/leo.js', 'js/rest.js', 'js/lang.js', 'vendor/astronomy.js', 'fonts/serif.woff2', 'fonts/sans.woff2', 'manifest.webmanifest', 'icons/icon-180.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))));
 self.addEventListener('fetch', e => {

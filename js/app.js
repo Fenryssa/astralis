@@ -5,6 +5,7 @@ import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
+import { LANG } from './lang.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -93,6 +94,7 @@ function chartAnsicht(k) {
 }
 
 const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target="_blank" rel="noopener">${QUELLEN[q].text}</a></p>`;
+const absaetze = t => t.split('\n\n').map(a => `<p>${a}</p>`).join('');
 const FEHLT = '<p class="zart">Dafür habe ich noch keine gelesene Quelle, deshalb steht hier kein Text.</p>';
 
 function deutungAnsicht(k) {
@@ -102,9 +104,9 @@ function deutungAnsicht(k) {
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon);
   // Sonne und Mond nach Alan Leo, alle anderen nach Heindel. Pluto kennt keines der Bücher.
-  const imZeichen = (IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
+  const imZeichen = (LANG[x.name] || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
   const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
-  let html = `<h3>Im Zeichen</h3>${imZeichen ? `<p>${imZeichen}</p>${quelle(q)}` : FEHLT}`;
+  let html = `<h3>Im Zeichen</h3>${imZeichen ? `${absaetze(imZeichen)}${quelle(q)}` : FEHLT}`;
   if (x.haus) {
     const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [HAUS_H[x.name]?.[x.haus - 1], 'heindel'];
     html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `<p>${text}</p>${quelle(hq)}` : FEHLT);
