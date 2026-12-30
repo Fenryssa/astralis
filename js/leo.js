@@ -1,0 +1,66 @@
+// Stark gekürzt in eigenen Worten nach: Alan Leo, The Progressed Horoscope (1906), Kapitel „Transits“.
+// Er schreibt selbst, dass Transite nur vorübergehend wirken und das im Geburtsbild Angelegte anstoßen.
+export const TRANSIT_HAUS = {
+  Saturn: [
+    'Mehr Verantwortung, Geduld und Vorsicht; die Stimmung kann drücken.',
+    'Weniger Einkommen oder Geldsorgen; Sparsamkeit hilft.',
+    'Verzögerungen unterwegs und mit Verwandten; Lust auf gründliches Lernen.',
+    'Schwierigkeiten zu Hause; Wunsch nach Ruhe und Vorsorge.',
+    'Enttäuschungen in Liebe oder Spekulation; prüfe genau.',
+    'Weniger Kraft und Ärger im Arbeitsalltag; pass auf dich auf.',
+    'Ernste Zeit für Bindungen. Bewusst gelebt kann sie Treue festigen.',
+    'Schweres mit Partnern oder Erbschaften; Gedanken über das Innere.',
+    'Rechtliche Reibung und mühsame Reisen; Zeit zum Nachdenken.',
+    'Gegenwind im Beruf und fürs Ansehen; handle besonnen und gewissenhaft.',
+    'Enttäuschung durch Freunde; wähle sorgfältig.',
+    'Rückzug und Sorgen; Zeit, in Ruhe zurückzuschauen.',
+  ],
+  Jupiter: [
+    'Neue Kraft, Freude und Hoffnung; Chance, deine Fähigkeiten zu nutzen.',
+    'Gelegenheit, Geld zu verdienen.',
+    'Gut für Lernen, Schreiben, kurze Wege und Nachbarschaft.',
+    'Gut fürs Zuhause und zum Abschließen offener Dinge.',
+    'Vergnügen, neue Zuneigung und Gelegenheiten.',
+    'Gut für Arbeit und Wohlbefinden.',
+    'Günstig für Ehe, Partnerschaften und Verträge.',
+    'Gewinn durch Partner oder Erbe; innere Erfahrungen.',
+    'Klare Gedanken, Ausland und vielleicht eine weite Reise.',
+    'Gut für Ansehen und Ruf.',
+    'Gut für Freundschaften und Gunst.',
+    'Unerwarteter Erfolg aus Ungünstigem; gut für Verborgenes.',
+  ],
+  Mars: [
+    'Reizbarkeit und Tatendrang.',
+    'Spontane Ausgaben.',
+    'Hektische Gedanken; unterwegs vorsichtig sein.',
+    'Kein guter Moment für Umzüge.',
+    'Starke Gefühle und Neigung zur Verschwendung.',
+    'Überarbeitung und Ärger bei der Arbeit.',
+    'Streit und Widerstand in Bindungen und Verträgen.',
+    'Laut Quelle ohne Bedeutung.',
+    'Begeisterte, auch voreilige Worte.',
+    'Vorsicht mit dem Ruf.',
+    'Ärger mit Freunden oder Bekannten.',
+    'Vorwürfe und Widersacher möglich.',
+  ],
+  Uranus: [
+    'Plötzliche Veränderungen und seltsame Erfahrungen.',
+    'Wechsel bei den Finanzen.',
+    'Viele Wege, neues Denken, Erfindergeist.',
+    'Veränderungen zu Hause, unerwartete Abschlüsse.',
+    'Unruhe in Liebesdingen.',
+    'Das Befinden reagiert auf Seelisches.',
+    'Trennungen oder ungewöhnliche Verbindungen.',
+    'Tiefe, ungewöhnliche innere Erfahrungen.',
+    'Drang nach Reform und Reisen, der Geist erwacht.',
+    'Berufswechsel oder plötzliche Wendungen.',
+    'Ungewöhnliche Freundschaften und Sehnsüchte.',
+    'Seltsame Erfahrungen und Gefühl der Einengung.',
+  ],
+};
+
+// Aus demselben Kapitel: Übergänge über Sonne und Mond
+export const TRANSIT_LICHT = {
+  Saturn: 'Eine gedrückte, kritische Zeit mit Verlustgefühl (Leo nennt Konjunktion, Quadrat und Opposition).',
+  Jupiter: 'Eine vielversprechende Zeit mit Gelegenheiten, die sonst nicht kommen.',
+};

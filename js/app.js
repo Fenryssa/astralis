@@ -1,7 +1,9 @@
 import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
-import { QUELLEN, IM_ZEICHEN, SCHLAGWORT, TRANSITE, aspektText } from './deutungen.js';
+import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
+import { ZEICHEN_H, HAUS_H } from './heindel.js';
+import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -98,11 +100,13 @@ function deutungAnsicht(k) {
   const istAsz = ansicht.planet === 'Aszendent';
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon);
-  const imZeichen = IM_ZEICHEN[x.name];
-  let html = `<h3>Im Zeichen</h3>${imZeichen ? `<p>${imZeichen[z]}</p>${quelle(x.name === 'Sonne' ? 'leoSonne' : 'leoMond')}` : FEHLT}`;
+  // Sonne und Mond nach Alan Leo, alle anderen nach Heindel. Pluto kennt keines der Bücher.
+  const imZeichen = (IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
+  const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
+  let html = `<h3>Im Zeichen</h3>${imZeichen ? `<p>${imZeichen}</p>${quelle(q)}` : FEHLT}`;
   if (x.haus) {
-    const wort = SCHLAGWORT[x.name];
-    html += `<h3>Im ${x.haus}. Haus</h3>` + (wort ? `<p>Bereich des Hauses: ${T.HAUS[x.haus - 1]}.<br>Was ${x.name} dorthin bringt: ${wort}.</p>${quelle('sepharial')}` : FEHLT);
+    const text = HAUS_H[x.name]?.[x.haus - 1];
+    html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `<p>${text}</p>${quelle('heindel')}` : FEHLT);
   }
   const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
   html += `<h3>Herrscher</h3><p>${herr} regiert das Zeichen ${ZEICHEN[z]}.`;
@@ -128,11 +132,16 @@ function transitAnsicht(k) {
     if (a) treffer.push({ ...a, t, n });
   }
   treffer.sort((a, b) => a.orb - b.orb);
+  // Alan Leo beschreibt, was Mars, Jupiter, Saturn und Uranus beim Durchlaufen der Häuser anstoßen
+  const haeuser = jetzt.filter(t => TRANSIT_HAUS[t.name]).map(t => ({ name: t.name, haus: k.spitzen && astro.haus(t.lon, k.spitzen) })).filter(t => t.haus);
+  const imHaus = haeuser.length ? '<h2 style="margin-top:18px">Langsame Planeten in deinen Häusern</h2>' + haeuser.map(t => `<h3>${t.name} im ${t.haus}. Haus</h3><p>${TRANSIT_HAUS[t.name][t.haus - 1]}</p>`).join('') + quelle('leoTransit') : '';
   return `${titel(k, 'Transite')}<section class="panel"><label for="tag" style="margin-top:0">Datum (12:00 Uhr Ortszeit)</label><input id="tag" type="date" value="${ansicht.tag}" min="1800-01-01" max="2200-12-31">
-  <h2 style="margin-top:18px">Transite</h2>${treffer.map(a => {
-    // Sepharial beschreibt den Übergang (Konjunktion) über den Geburtsplaneten
-    const text = a.winkel === 0 ? TRANSITE[`${a.t.name}-${a.n.name}`] : '';
-    return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${text ? `<p>Laut Quelle: ${text}</p>${quelle('sepharial')}` : '<p class="zart">Noch ohne Quelle.</p>'}`;
+  ${imHaus}<h2 style="margin-top:18px">Enge Transite</h2>${treffer.map(a => {
+    // Sepharial beschreibt die Konjunktion, Alan Leo Übergänge über Sonne und Mond
+    let text = a.winkel === 0 ? TRANSITE[`${a.t.name}-${a.n.name}`] : '', q = 'sepharial';
+    const licht = (a.n.name === 'Sonne' || a.n.name === 'Mond') && (a.t.name === 'Saturn' ? [0, 90, 180].includes(a.winkel) : a.winkel === 0);
+    if (!text && licht && TRANSIT_LICHT[a.t.name]) [text, q] = [TRANSIT_LICHT[a.t.name], 'leoTransit'];
+    return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${text ? `<p>Laut Quelle: ${text}</p>${quelle(q)}` : '<p class="zart">Noch ohne Quelle.</p>'}`;
   }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 

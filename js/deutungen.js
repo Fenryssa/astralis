@@ -3,6 +3,8 @@
 export const QUELLEN = {
   leoSonne: { text: 'Alan Leo, Astrology for All (1899), Kapitel zur Sonne in den Zeichen', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
   leoMond: { text: 'Alan Leo, Astrology for All (1899), Kapitel zum Mond in den Zeichen', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
+  heindel: { text: 'Max und Augusta Foss Heindel, The Message of the Stars (3. Aufl., 1918)', url: 'https://archive.org/details/messagestarsane00heingoog' },
+  leoTransit: { text: 'Alan Leo, The Progressed Horoscope (1906), Kapitel über Transite', url: 'https://archive.org/details/bub_gb_OY7ZLx4jQmcC' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 
@@ -36,14 +38,6 @@ export const IM_ZEICHEN = {
     'Angezogen vom Ungewöhnlichen, mit weitem Mitgefühl. Gern in Gruppen Gleichgesinnter und zugleich sehr unabhängig.',
     'Still, zurückgezogen und gelassen, zugleich abwechslungsliebend. Fantasie, Dichtung und Musik berühren dich; Mut und Nüchternheit darfst du stärken.',
   ],
-};
-
-// Sepharial: Haus = Bereich, Planet = Schlagwort. Er selbst kombiniert beides. Pluto kennt das Buch nicht.
-export const SCHLAGWORT = {
-  Neptun: 'Durcheinander und Täuschung', Uranus: 'Eigenwilligkeit, Originalität und Entfremdung',
-  Saturn: 'Entbehrung, Hindernis und Verzicht', Jupiter: 'Fülle, Fruchtbarkeit und Zuwachs', Sonne: 'Würde und Ehren',
-  Mars: 'Übermaß, Impuls und Streit', Venus: 'Frieden, Glück und Einvernehmen',
-  Merkur: 'Handel, Vielseitigkeit und Anpassung', Mond: 'Veränderung und Öffentlichkeit',
 };
 
 // Sepharial: Wirkung eines Planeten in gutem bzw. schwierigem Aspekt
