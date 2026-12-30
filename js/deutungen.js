@@ -5,6 +5,8 @@ export const QUELLEN = {
   leoMond: { text: 'Alan Leo, Astrology for All (1899), Kapitel zum Mond in den Zeichen', url: 'https://archive.org/details/bub_gb_8CwSAAAAYAAJ' },
   heindel: { text: 'Max und Augusta Foss Heindel, The Message of the Stars (3. Aufl., 1918)', url: 'https://archive.org/details/messagestarsane00heingoog' },
   leoTransit: { text: 'Alan Leo, The Progressed Horoscope (1906), Kapitel über Transite', url: 'https://archive.org/details/bub_gb_OY7ZLx4jQmcC' },
+  zain: { text: 'C. C. Zain, Brotherhood of Light Lessons (Church of Light)', url: 'https://archive.org/details/brotherhood-of-light-21-lessons' },
+  sibly: { text: 'Ebenezer Sibly, A New and Complete Illustration of the Celestial Science of Astrology (Ausgabe 1826)', url: 'https://archive.org/details/newcompleteillus00sibluoft' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

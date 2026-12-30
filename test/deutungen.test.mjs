@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { IM_ZEICHEN, aspektText } from '../js/deutungen.js';
 import { ZEICHEN_H, HAUS_H } from '../js/heindel.js';
 import { TRANSIT_HAUS } from '../js/leo.js';
+import { KNOTEN_HAUS, TRANSIT_BRINGT } from '../js/rest.js';
 
 test('Jede Tabelle hat zwölf eigene Texte pro Planet', () => {
   for (const t of [IM_ZEICHEN, ZEICHEN_H, HAUS_H, TRANSIT_HAUS])
@@ -15,9 +16,13 @@ test('Alle Planeten außer Pluto haben Zeichen- und Haustexte', () => {
   }
   assert.ok(ZEICHEN_H.Aszendent);
 });
-test('Ohne Quelle (Pluto) entsteht kein Text', () => {
+test('Pluto hat weder Zeichen- noch Aspekttext', () => {
   assert.equal(ZEICHEN_H.Pluto, undefined);
   assert.equal(HAUS_H.Pluto, undefined);
   assert.equal(aspektText('Sonne', 'Pluto', 'fluss'), '');
   assert.match(aspektText('Sonne', 'Saturn', 'neutral'), /^Schwierig/);
+});
+test('Mondknoten-Häuser und Transit-Grundtexte sind vollständig', () => {
+  assert.equal(new Set(KNOTEN_HAUS).size, 12);
+  assert.equal(Object.keys(TRANSIT_BRINGT).length, 10);
 });

@@ -4,6 +4,7 @@ import * as T from './texte.js';
 import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
+import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -105,8 +106,8 @@ function deutungAnsicht(k) {
   const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
   let html = `<h3>Im Zeichen</h3>${imZeichen ? `<p>${imZeichen}</p>${quelle(q)}` : FEHLT}`;
   if (x.haus) {
-    const text = HAUS_H[x.name]?.[x.haus - 1];
-    html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `<p>${text}</p>${quelle('heindel')}` : FEHLT);
+    const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [HAUS_H[x.name]?.[x.haus - 1], 'heindel'];
+    html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `<p>${text}</p>${quelle(hq)}` : FEHLT);
   }
   const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
   html += `<h3>Herrscher</h3><p>${herr} regiert das Zeichen ${ZEICHEN[z]}.`;
@@ -141,7 +142,9 @@ function transitAnsicht(k) {
     let text = a.winkel === 0 ? TRANSITE[`${a.t.name}-${a.n.name}`] : '', q = 'sepharial';
     const licht = (a.n.name === 'Sonne' || a.n.name === 'Mond') && (a.t.name === 'Saturn' ? [0, 90, 180].includes(a.winkel) : a.winkel === 0);
     if (!text && licht && TRANSIT_LICHT[a.t.name]) [text, q] = [TRANSIT_LICHT[a.t.name], 'leoTransit'];
-    return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${text ? `<p>Laut Quelle: ${text}</p>${quelle(q)}` : '<p class="zart">Noch ohne Quelle.</p>'}`;
+    let inhalt = text ? `<p>Laut Quelle: ${text}</p>${quelle(q)}` : '<p class="zart">Noch ohne Quelle.</p>';
+    if (!text && TRANSIT_BRINGT[a.t.name]) inhalt = `<p>${a.t.name} bringt ${TRANSIT_BRINGT[a.t.name]}.${a.n.haus ? ` Spürbar vor allem hier: ${T.HAUS[a.n.haus - 1]}.` : ''}</p>${quelle('zain')}`;
+    return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${inhalt}`;
   }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 
