@@ -7,6 +7,7 @@ export const QUELLEN = {
   leoTransit: { text: 'Alan Leo, The Progressed Horoscope (1906), Kapitel über Transite', url: 'https://archive.org/details/bub_gb_OY7ZLx4jQmcC' },
   zain: { text: 'C. C. Zain, Brotherhood of Light Lessons (Church of Light)', url: 'https://archive.org/details/brotherhood-of-light-21-lessons' },
   sibly: { text: 'Ebenezer Sibly, A New and Complete Illustration of the Celestial Science of Astrology (Ausgabe 1826)', url: 'https://archive.org/details/newcompleteillus00sibluoft' },
+  leoHaeuser: { text: 'Alan Leo, How to Judge a Nativity', url: 'https://archive.org/details/howtojudgenativi00leoa' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

@@ -8,6 +8,7 @@ import { LANG } from '../js/lang.js';
 import { LANG_ZEICHEN, LANG_HAUS } from '../js/lang2.js';
 import { LANG_ZEICHEN2, LANG_HAUS2 } from '../js/lang3.js';
 import { langAspekt } from '../js/lang4.js';
+import * as H from '../js/haeuser.js';
 
 test('Jede Tabelle hat zwölf eigene Texte pro Planet', () => {
   for (const t of [IM_ZEICHEN, ZEICHEN_H, HAUS_H, TRANSIT_HAUS, LANG, LANG_ZEICHEN, LANG_HAUS, LANG_ZEICHEN2, LANG_HAUS2])
@@ -41,4 +42,9 @@ test('Jedes Planetenpaar hat ausführliche Aspekttexte', () => {
     assert.equal(langAspekt(p[i], p[j], 'spannung') === '', nah, n);
   }
   assert.equal(langAspekt('Sonne', 'Pluto', 'fluss'), '');
+});
+test('Häuser-Überblick ist für alle zwölf Häuser und Zeichen vollständig', () => {
+  for (const t of [H.HAUS_NAME, H.HAUS_KURZ, H.HAUS_LANG, H.ZEICHEN_FARBE, H.LENKT, H.SPITZE[3], H.SPITZE[5]]) assert.equal(t.length, 12);
+  assert.equal(H.ECKEN.length, 4);
+  assert.equal(Object.keys(H.GELD).length, 9);
 });

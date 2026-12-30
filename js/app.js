@@ -3,6 +3,7 @@ import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
 import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
 import { langAspekt } from './lang4.js';
+import * as H from './haeuser.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
@@ -38,7 +39,7 @@ function laden() {
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', planet: 'Sonne', tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', planet: 'Sonne', deutung: 'planeten', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -81,7 +82,7 @@ function listePositionen(k) {
 const listeAspekte = k => k.aspekte.map(a => `<div class="eintrag">${sym(a.a.sym, '#f0d49a')}${sym(a.sym, a.art === 'spannung' ? '#e4687a' : a.art === 'fluss' ? '#7fa8ee' : '#d9b878')}${sym(a.b.sym, '#f0d49a')}<span class="wo">${a.a.name} ${a.name} ${a.b.name}</span><span class="wert">${a.orb.toFixed(1).replace('.', ',')}°</span></div>`).join('') || '<p>Keine engen Aspekte.</p>';
 const listeHaeuser = k => k.spitzen ? k.spitzen.map((c, i) => {
   const z = zeichen(c);
-  return `<div class="eintrag"><span style="width:58px">Haus ${i + 1}</span><span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}<br><span class="zart">${T.HAUS[i]}</span></span><span class="wert">${stelle(c)}</span></div>`;
+  return `<button data-haus="${i + 1}"><span style="width:58px">Haus ${i + 1}</span><span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}<br><span class="zart">${T.HAUS[i]}</span></span><span class="wert">${stelle(c)} ›</span></button>`;
 }).join('') + `<p class="zart">System: ${k.system}</p>` : '<p>Ohne Geburtszeit lassen sich keine Häuser berechnen.</p>';
 
 function chartAnsicht(k) {
@@ -100,7 +101,48 @@ const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target=
 const absaetze = t => t.split('\n\n').map(a => `<p>${a}</p>`).join('');
 const FEHLT = '<p class="zart">Dafür habe ich noch keine gelesene Quelle, deshalb steht hier kein Text.</p>';
 
+const deutungReiter = () => `<div class="reiter" role="tablist">${[['planeten', 'Planeten'], ['haeuser', '12 Häuser']].map(([id, t]) => `<button role="tab" data-deutung="${id}" aria-selected="${ansicht.deutung === id}">${t}</button>`).join('')}</div>`;
+
+function hausKarte(k, i, lang) {
+  const nr = i + 1, z = zeichen(k.spitzen[i]), herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
+  const drin = k.planeten.filter(x => x.haus === nr);
+  const l = lang ? 1 : 0;
+  let html = `<h3>Worum es geht</h3>${absaetze(lang ? H.HAUS_LANG[i] : H.HAUS_KURZ[i])}${quelle('leoHaeuser')}`;
+  html += `<h3>${ZEICHEN[z]} an der Spitze</h3>${H.SPITZE[nr] ? `<p>${H.SPITZE[nr][z]}</p>` : ''}<p>${H.ZEICHEN_FARBE[z][l]}</p>${quelle('leoHaeuser')}`;
+  html += `<h3>Herrscher: ${herr} im ${h.haus}. Haus</h3><p>`;
+  html += h.haus === nr ? `${herr} steht im eigenen Haus. Das gibt diesem Lebensbereich viel Eigenständigkeit.`
+    : `Die Themen dieses Hauses werden von hier aus mitgelenkt: ${H.LENKT[h.haus - 1]}.${lang ? ` Anders gesagt: „${H.HAUS_NAME[i]}“ und „${H.HAUS_NAME[h.haus - 1]}“ hängen bei dir eng zusammen.` : ''}`;
+  html += `</p>${quelle('zain')}`;
+  if (nr === 2) {
+    const geld = [...new Set([...drin.map(x => x.name), herr])].filter(n => H.GELD[n]);
+    html += `<h3>Wege zum Geld</h3>${geld.map(n => `<p><b>${n}:</b> ${H.GELD[n]}.</p>`).join('')}${quelle('leoHaeuser')}`;
+  }
+  html += '<h3>Planeten in diesem Haus</h3>';
+  if (!drin.length) html += `<p>Keiner. Das Haus ist deshalb nicht unwichtig: Dann zählen vor allem das Zeichen an der Spitze und sein Herrscher.</p>${quelle('leoHaeuser')}`;
+  for (const x of drin) {
+    const [text, q] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[i], 'sibly'] : [(lang && (LANG_HAUS[x.name] || LANG_HAUS2[x.name]) || HAUS_H[x.name])?.[i], 'heindel'];
+    html += `<p><b>${x.name}</b></p>${text ? absaetze(text) + quelle(q) : FEHLT}`;
+  }
+  return `<details data-karte="${nr}"${ansicht.offen.has(nr) ? ' open' : ''}><summary><b>${nr}. Haus · ${H.HAUS_NAME[i]}</b><span class="zart">${ZEICHEN[z]}${drin.length ? ' · ' + drin.map(x => x.name).join(', ') : ' · ohne Planeten'}</span></summary>${html}</details>`;
+}
+
+function haeuserAnsicht(k) {
+  const lang = S.stufe === 'experte';
+  if (!k.spitzen) return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}<p>Ohne Geburtszeit lassen sich keine Häuser berechnen.</p></section>`;
+  const { asc, mc } = k.achsen;
+  const ecken = [asc, mc + 180, asc + 180, mc].map((lon, j) => {
+    const l = (lon + 360) % 360, z = zeichen(l), [name, kurz, langText] = H.ECKEN[j];
+    return `<h3>${name} in ${ZEICHEN[z]}</h3><p class="zart">${stelle(l)} · Haus ${astro.haus(l + 0.0001, k.spitzen)}</p><p>${lang ? langText : kurz}</p><p>${H.ZEICHEN_FARBE[z][lang ? 1 : 0]}</p>`;
+  }).join('');
+  return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
+  <p class="zart">${lang ? 'Ausführlich. Kurz und leicht: oben auf Basis tippen.' : 'Kurz erklärt. Ausführlich: oben auf Experte tippen.'} System: ${k.system}.</p>
+  <h2 style="margin-top:14px">Deine zwölf Häuser</h2><p class="zart">Antippen zum Öffnen.</p>${k.spitzen.map((_, i) => hausKarte(k, i, lang)).join('')}
+  <h2 style="margin-top:22px">Die vier Eckpunkte</h2>${ecken}${quelle('leoHaeuser')}
+  <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
+}
+
 function deutungAnsicht(k) {
+  if (ansicht.deutung === 'haeuser') return haeuserAnsicht(k);
   const namen = k.planeten.map(x => x.name).concat(k.achsen ? ['Aszendent'] : []);
   if (!namen.includes(ansicht.planet)) ansicht.planet = 'Sonne';
   const istAsz = ansicht.planet === 'Aszendent';
@@ -128,7 +170,7 @@ function deutungAnsicht(k) {
     if (text) aq.add(langText ? 'heindel' : 'sepharial');
     return block;
   }).join('') + [...aq].map(quelle).join('');
-  return `${titel(k, 'Deutung')}<section class="panel">
+  return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
   <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
   <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p><p class="zart">${lang ? 'Ausführliche Erklärung. Kurz und leicht: oben auf Basis tippen.' : 'Kurze Erklärung. Ausführlich: oben auf Experte tippen.'}</p>${html}
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
@@ -248,7 +290,12 @@ document.addEventListener('click', e => {
   else if (d.liste) ansicht.liste = d.liste;
   else if (d.stufe) S.stufe = d.stufe;
   else if (d.schule) S.schule = d.schule;
-  else if (d.planet) { ansicht.planet = d.planet; ansicht.tab = 'deutung'; scrollTo(0, 0); }
+  else if (d.planet) { ansicht.planet = d.planet; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); }
+  else if (d.deutung) ansicht.deutung = d.deutung;
+  else if (d.haus) {
+    ansicht.tab = 'deutung'; ansicht.deutung = 'haeuser'; ansicht.offen.add(+d.haus); sichern(); zeichnen();
+    return document.querySelector(`[data-karte="${d.haus}"]`).scrollIntoView();
+  }
   else if (d.waehle) { S.aktiv = d.waehle; dlg.close(); }
   else if (d.bearbeite) return formular(d.bearbeite);
   else if (d.loesche) {
@@ -265,6 +312,10 @@ document.addEventListener('click', e => {
   else return;
   sichern(); zeichnen();
 });
+document.addEventListener('toggle', e => {
+  const nr = +e.target.dataset?.karte;
+  if (nr) ansicht.offen[e.target.open ? 'add' : 'delete'](nr);
+}, true);
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
