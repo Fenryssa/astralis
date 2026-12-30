@@ -2,6 +2,7 @@ import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
 import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
+import { langAspekt } from './lang4.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
@@ -120,10 +121,13 @@ function deutungAnsicht(k) {
   if (k.achsen) html += ` Im Ganzzeichensystem steht ${herr} im ${astro.haus(h.lon, astro.ganzzeichen(k.achsen))}. Haus.`;
   html += `</p>${istAsz ? '' : `<p>${T.WUERDE_TEXT[T.wuerde(x.name, z)]}</p>`}${quelle('sepharial')}`;
   const nah = k.aspekte.filter(a => a.a.name === x.name || a.b.name === x.name);
+  const aq = new Set();
   if (nah.length) html += '<h3>Aspekte</h3>' + nah.map(a => {
-    const o = a.a.name === x.name ? a.b : a.a, text = aspektText(x.name, o.name, a.art);
-    return `<p><b>${a.name} ${o.name}</b>${S.stufe === 'experte' ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}<br>${text || '<span class="zart">Noch ohne Quelle.</span>'}</p>`;
-  }).join('') + quelle('sepharial');
+    const o = a.a.name === x.name ? a.b : a.a, langText = lang ? langAspekt(x.name, o.name, a.art) : '', text = langText || aspektText(x.name, o.name, a.art);
+    const block = `<p><b>${a.name} ${o.name}</b>${lang ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}</p>${text ? absaetze(text) : '<p class="zart">Noch ohne Quelle.</p>'}`;
+    if (text) aq.add(langText ? 'heindel' : 'sepharial');
+    return block;
+  }).join('') + [...aq].map(quelle).join('');
   return `${titel(k, 'Deutung')}<section class="panel">
   <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
   <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p><p class="zart">${lang ? 'Ausführliche Erklärung. Kurz und leicht: oben auf Basis tippen.' : 'Kurze Erklärung. Ausführlich: oben auf Experte tippen.'}</p>${html}
