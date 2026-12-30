@@ -30,6 +30,12 @@ h3{font:500 21px AstralisSerif,serif;color:var(--hell);margin:18px 0 6px}
 .panel{margin:14px 10px 0;border:1px solid var(--rand);border-radius:22px;background:linear-gradient(#131834ee,#0d1125ee);box-shadow:inset 0 0 0 4px #0b0f22,inset 0 0 0 5px #c3c9d622;padding:16px}
 .zeile{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rad{display:block;width:100%;height:auto;margin-top:6px}
+.radflaeche{overflow:auto;max-height:70vh}.radflaeche .rad{width:calc(100% * var(--zoom))}
+[data-rad]{cursor:pointer}
+.unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input[type=search]{-webkit-appearance:none;appearance:none;margin-top:10px;width:100%}
+.liste>[hidden]{display:none!important}
+dialog select{max-width:100%}
 .lichter{display:flex;gap:8px;margin:12px 10px 0}
 .lichter button{flex:1;border:1px solid #c3c9d666;border-radius:14px;background:linear-gradient(#2a1630,#10122a);padding:8px 2px 10px}
 .lichter .sym{display:block;font-size:24px;color:var(--hell)}

@@ -78,6 +78,23 @@ export function placidus({ asc, mc, ramc, eps, lat }) {
   return h;
 }
 
+export function haeusersystem(art, achsen) {
+  if (art === 'placidus') return placidus(achsen);
+  const { asc, mc } = achsen;
+  let h, system;
+  if (art === 'gleich') { h = Array.from({ length: 12 }, (_, i) => mod(asc + i * 30)); system = 'Gleiche Häuser'; }
+  else if (art === 'porphyrius') {
+    const q = mod(asc - mc), r = 180 - q;
+    h = [asc, mod(asc + r / 3), mod(asc + 2 * r / 3), mod(mc + 180), mod(mc + 180 + q / 3), mod(mc + 180 + 2 * q / 3)];
+    h = [...h, ...h.map(x => mod(x + 180))]; system = 'Porphyrius';
+  } else { h = ganzzeichen(achsen); system = 'Ganzzeichen'; }
+  h.system = system;
+  return h;
+}
+
+// Abstand zwischen tropischem und siderischem Tierkreis (Lahiri), Grad
+export const ayanamsa = date => 23.857092 + (date.getTime() / 864e5 + 2440587.5 - 2451545) / 36525 * 1.39688;
+
 export const haus = (lon, spitzen) => spitzen.findIndex((c, i) => mod(lon - c) < mod(spitzen[(i + 1) % 12] - c)) + 1;
 
 export const ASPEKTE = [

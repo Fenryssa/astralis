@@ -60,8 +60,16 @@ export function rad(k, opt) {
     const wo = pos[i] + basis;
     punkt(pt(p.lon, R * 0.47), 2.4, '#e6ebf5');
     linie(pt(p.lon, R * 0.785), pt(p.lon, R * 0.755), '#e9edf5', 1.3, 1); linie(pt(p.lon, R * 0.755), pt(wo, R * 0.735), GOLD, 0.5, 0.6);
-    text(pt(wo, R * 0.69), p.sym, 18, '#edf0f8');
+    const [tx, ty] = pt(wo, R * 0.69);
+    h += `<g data-rad="${p.name}" role="button" aria-label="${p.name}"><circle cx="${tx}" cy="${ty}" r="13" fill="transparent"/>`;
+    text([tx, ty], p.sym, 18, '#edf0f8');
+    h += '</g>';
     if (opt.grade) text(pt(wo, R * 0.608), Math.floor(mod(p.lon) % 30) + '°', 8.5, '#a4a9b6');
   });
+  // Zusatzpunkte klein am inneren Kreis
+  for (const p of k.punkte || []) {
+    punkt(pt(p.lon, R * 0.47), 1.8, '#c9a0b4');
+    text(pt(p.lon, R * 0.43), p.sym, 9.5, '#c9a0b4');
+  }
   return h + '</svg>';
 }

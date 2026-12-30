@@ -6,6 +6,7 @@ import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
 import { langAspekt } from './lang4.js';
 import * as H from './haeuser.js';
 import * as A from './analyse.js';
+import { ZUSATZ, zusatzpunkte, setzeTabelle } from './punkte.js';
 import * as AT from './analysetexte.js';
 import * as P from './portrait.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
@@ -40,12 +41,14 @@ function laden() {
     profile: (s.profile || []).filter(gueltig), aktiv: s.aktiv || 'beispiel',
     stufe: s.stufe === 'experte' ? 'experte' : 'basis', schule: s.schule === 'klassisch' ? 'klassisch' : 'modern',
     linien: s.linien !== false, grade: s.grade !== false, eng: s.eng === true,
+    haeuser: ['placidus', 'ganz', 'gleich', 'porphyrius'].includes(s.haeuser) ? s.haeuser : 'auto', siderisch: s.siderisch === true,
+    punkte: Array.isArray(s.punkte) ? s.punkte.filter(id => ZUSATZ.some(z => z[0] === id)) : ['suedknoten', 'lilith', 'chiron'],
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', planet: 'Sonne', deutung: 'portrait', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -53,11 +56,25 @@ function berechne() {
   const p = profil();
   const zeitpunkt = astro.zuUTC(p.datum, p.unbekannt ? '12:00' : p.zeit, p.tz);
   const klassisch = S.schule === 'klassisch';
-  const planeten = astro.positionen(zeitpunkt).filter((x, i) => !klassisch || i < 7);
+  const alle = astro.positionen(zeitpunkt);
+  const planeten = alle.filter((x, i) => !klassisch || i < 7);
   const achsen = p.unbekannt ? null : astro.achsen(zeitpunkt, p.lat, p.lon);
-  const spitzen = achsen ? (klassisch ? astro.ganzzeichen(achsen) : astro.placidus(achsen)) : null;
-  if (spitzen) planeten.forEach(x => { x.haus = astro.haus(x.lon, spitzen); });
-  return { p, planeten, achsen, spitzen, aspekte: astro.aspekte(planeten.filter(x => x.name !== 'Mondknoten'), S.eng), system: klassisch ? 'Ganzzeichen' : spitzen?.system };
+  const wahl = S.haeuser === 'auto' ? (klassisch ? 'ganz' : 'placidus') : S.haeuser;
+  const spitzen = achsen ? astro.haeusersystem(wahl, achsen) : null;
+  const punkte = zusatzpunkte(zeitpunkt, alle, achsen, p.lat, p.lon).filter(x => S.punkte.includes(x.id));
+  // Siderisch: alles um denselben Betrag (Lahiri) zurückdrehen
+  if (S.siderisch) {
+    const a = astro.ayanamsa(zeitpunkt), dreh = x => { x.lon = mod(x.lon - a); };
+    planeten.forEach(dreh); punkte.forEach(dreh);
+    if (achsen) { achsen.asc = mod(achsen.asc - a); achsen.mc = mod(achsen.mc - a); }
+    if (spitzen) {
+      const sys = spitzen.system;
+      for (let i = 0; i < 12; i++) spitzen[i] = sys === 'Ganzzeichen' ? mod(Math.floor(achsen.asc / 30) * 30 + i * 30) : mod(spitzen[i] - a);
+    }
+  }
+  if (spitzen) [...planeten, ...punkte].forEach(x => { x.haus = astro.haus(x.lon, spitzen); });
+  const system = [spitzen ? spitzen.system : wahl === 'ganz' ? 'Ganzzeichen' : null, S.siderisch ? 'siderisch' : null].filter(Boolean).join(', ');
+  return { p, zeitpunkt, planeten, punkte, achsen, spitzen, aspekte: astro.aspekte(planeten.filter(x => x.name !== 'Mondknoten'), S.eng), system };
 }
 
 const stelle = (lon, minuten = true) => { const g = gradText(lon); return `${g.grad}°${minuten ? ' ' + String(g.min).padStart(2, '0') + '′' : ''}`; };
@@ -83,7 +100,10 @@ function listePositionen(k) {
     const z = zeichen(x.lon), w = S.stufe === 'experte' ? T.wuerde(x.name, z) : '';
     return `<button data-planet="${x.name}">${sym(x.sym, '#e6ebf5')}<span style="width:92px">${x.name}${x.retro && x.name !== 'Mondknoten' ? ' <span class="zart">℞</span>' : ''}</span>
     <span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}</span>${w ? `<span class="chip">${w}</span>` : ''}${x.haus ? `<span class="chip">H${x.haus}</span>` : ''}<span class="wert">${stelle(x.lon)} ›</span></button>`;
-  }).join('');
+  }).join('') + (k.punkte.length ? '<p class="zart">Zusatzpunkte</p>' + k.punkte.map(x => {
+    const z = zeichen(x.lon);
+    return `<div class="eintrag">${sym(x.sym, '#c3c9d6')}<span style="width:92px">${x.name}</span><span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}</span>${x.haus ? `<span class="chip">H${x.haus}</span>` : ''}<span class="wert">${stelle(x.lon)}</span></div>`;
+  }).join('') : '');
 }
 const listeAspekte = k => k.aspekte.map(a => `<div class="eintrag">${sym(a.a.sym, '#e6ebf5')}${sym(a.sym, a.art === 'spannung' ? '#e4687a' : a.art === 'fluss' ? '#7fa8ee' : '#c3c9d6')}${sym(a.b.sym, '#e6ebf5')}<span class="wo">${a.a.name} ${a.name} ${a.b.name}</span><span class="wert">${a.orb.toFixed(1).replace('.', ',')}°</span></div>`).join('') || '<p>Keine engen Aspekte.</p>';
 const listeHaeuser = k => k.spitzen ? k.spitzen.map((c, i) => {
@@ -100,7 +120,8 @@ function chartAnsicht(k) {
   <div class="zeile"><button class="knopf" data-aktion="anzeige" aria-label="Anzeige einstellen">${icon('sliders')}</button><button class="knopf" data-aktion="gross" aria-label="Rad vergrößern">${icon('expand')}</button></div></div>${rad(k, S)}</section>
   <div class="lichter">${lichter.map(([n, s, l]) => `<button data-planet="${n}">${sym(s)}<b>${ZEICHEN[zeichen(l)]}</b><small>${n} · ${stelle(l, false)}</small></button>`).join('')}</div>
   ${k.p.unbekannt ? '<p class="zart" style="padding:0 16px">Zeit unbekannt: berechnet für 12:00 Uhr. Der Mond kann um mehrere Grad abweichen.</p>' : ''}
-  <section class="panel"><div class="reiter" role="tablist">${[['positionen', 'Positionen'], ['aspekte', 'Aspekte'], ['haeuser', 'Häuser']].map(([id, t]) => `<button role="tab" data-liste="${id}" aria-selected="${ansicht.liste === id}">${t}</button>`).join('')}</div><div class="liste">${listen[ansicht.liste](k)}</div></section>`;
+  <section class="panel"><div class="reiter" role="tablist">${[['positionen', 'Positionen'], ['aspekte', 'Aspekte'], ['haeuser', 'Häuser']].map(([id, t]) => `<button role="tab" data-liste="${id}" aria-selected="${ansicht.liste === id}">${t}</button>`).join('')}</div><label for="filter" class="unsichtbar">Liste durchsuchen</label><input id="filter" type="search" autocomplete="off" placeholder="Suchen: Planet, Zeichen, Haus, Aspekt" value="${esc(ansicht.filter)}">
+  <div class="liste">${listen[ansicht.liste](k)}</div></section>`;
 }
 
 const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target="_blank" rel="noopener">${QUELLEN[q].text}</a></p>`;
@@ -341,6 +362,7 @@ function deutungAnsicht(k) {
 
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
+  if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
   const treffer = [];
   for (const t of jetzt) for (const n of k.planeten) {
     if (k.p.unbekannt && n.name === 'Mond') continue;
@@ -417,10 +439,15 @@ function stilAnsicht(k) {
 }
 
 let K;
+function filtern() {
+  const q = ansicht.filter.trim().toLowerCase();
+  document.querySelectorAll('#filter ~ .liste > button, #filter ~ .liste > .eintrag').forEach(e => { e.hidden = !!q && !e.textContent.toLowerCase().includes(q); });
+}
 function zeichnen() {
   K = berechne();
   const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitAnsicht, stil: stilAnsicht };
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
+  filtern();
   pinsBauen();
 }
 
@@ -500,7 +527,17 @@ async function importieren(datei) {
   } catch { document.getElementById('meldung').textContent = 'Das ist keine gültige Astralis-Sicherung.'; }
 }
 
+function anzeigeDialog() {
+  const haken = (opt, text) => `<label class="haken"><input type="checkbox" data-option="${opt}"${S[opt] ? ' checked' : ''}> ${text}</label>`;
+  const auswahl = [['auto', 'Automatisch (Modern: Placidus, Klassisch: Ganzzeichen)'], ['placidus', 'Placidus'], ['ganz', 'Ganzzeichen'], ['gleich', 'Gleiche Häuser'], ['porphyrius', 'Porphyrius']];
+  zeige(`<div class="zeile"><h2>Anzeige</h2>${zu}</div>${haken('linien', 'Aspektlinien')}${haken('grade', 'Gradzahlen im Rad')}${haken('eng', 'Enge Orben: nur sehr genaue Aspekte')}${haken('siderisch', 'Siderischer Tierkreis (Lahiri), an den Sternen ausgerichtet')}
+  <label for="haeuserwahl">Häusersystem</label><select id="haeuserwahl">${auswahl.map(([w, t]) => `<option value="${w}"${S.haeuser === w ? ' selected' : ''}>${t}</option>`).join('')}</select>
+  <p class="zart" style="margin-top:14px">Zusatzpunkte in Liste und Rad</p>${ZUSATZ.map(([id, name]) => `<label class="haken"><input type="checkbox" data-punkt="${id}"${S.punkte.includes(id) ? ' checked' : ''}> ${name}</label>`).join('')}`);
+}
+
 document.addEventListener('click', e => {
+  const p = e.target.closest('[data-rad]');
+  if (p) { dlg.close(); ansicht.planet = p.dataset.rad; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); return zeichnen(); }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.tab) ansicht.tab = d.tab;
@@ -526,11 +563,16 @@ document.addEventListener('click', e => {
   else if (d.aktion === 'suche') return ortSuche();
   else if (d.aktion === 'export') return exportieren();
   else if (d.aktion === 'zu') return dlg.close();
-  else if (d.aktion === 'gross') return zeige(`<div class="zeile"><h2>Radix</h2>${zu}</div>${rad(K, S)}`);
-  else if (d.aktion === 'anzeige') return zeige(`<div class="zeile"><h2>Anzeige</h2>${zu}</div><label class="haken"><input type="checkbox" data-option="linien"${S.linien ? ' checked' : ''}> Aspektlinien</label><label class="haken"><input type="checkbox" data-option="grade"${S.grade ? ' checked' : ''}> Gradzahlen im Rad</label><label class="haken"><input type="checkbox" data-option="eng"${S.eng ? ' checked' : ''}> Enge Orben: nur sehr genaue Aspekte</label>`);
+  else if (d.aktion === 'gross') return zeige(`<div class="zeile"><h2>Radix</h2>${zu}</div><div class="zeile"><button class="knopf" data-zoom="-1" aria-label="Kleiner">−</button><span class="zart">Planet antippen für die Deutung</span><button class="knopf" data-zoom="1" aria-label="Größer">+</button></div><div class="radflaeche" style="--zoom:1">${rad(K, S)}</div>`);
+  else if (d.zoom) {
+    const f = document.querySelector('.radflaeche');
+    return void f.style.setProperty('--zoom', Math.min(3, Math.max(1, +f.style.getPropertyValue('--zoom') + 0.5 * d.zoom)));
+  }
+  else if (d.aktion === 'anzeige') return anzeigeDialog();
   else return;
   sichern(); zeichnen();
 });
+document.addEventListener('input', e => { if (e.target.id === 'filter') { ansicht.filter = e.target.value; filtern(); } });
 document.addEventListener('toggle', e => {
   const roh = e.target.dataset?.karte, nr = +roh || roh;
   if (nr) ansicht.offen[e.target.open ? 'add' : 'delete'](nr);
@@ -543,6 +585,8 @@ document.addEventListener('change', e => {
     S.boards[S.anlass] = url; sichern(); zeichnen();
   }
   else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.id === 'haeuserwahl') { S.haeuser = t.value; sichern(); zeichnen(); }
+  else if (t.dataset.punkt) { S.punkte = ZUSATZ.map(z => z[0]).filter(id => id === t.dataset.punkt ? t.checked : S.punkte.includes(id)); sichern(); zeichnen(); }
   else if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
   else if (t.id === 'tag' && t.value) { ansicht.tag = t.value; zeichnen(); }
   else if (t.id === 'import' && t.files[0]) importieren(t.files[0]);
@@ -554,4 +598,5 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.getElementById('himmel').innerHTML = Array.from({ length: 150 }, (_, i) =>
   `<i style="left:${(i * 137.508 * 1.7 + 25) % 100}%;top:${(i * i * 31.31 + i * 97) % 100}%;width:${i % 9 ? 1 : 2}px;height:${i % 9 ? 1 : 2}px;opacity:${0.15 + (i % 6) / 10}"></i>`).join('');
 zeichnen();
+fetch('data/asteroiden.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { setzeTabelle(b); zeichnen(); } }).catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
