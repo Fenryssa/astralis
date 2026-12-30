@@ -71,3 +71,18 @@ nav button{font-size:13px;padding:0 2px}
 .panel>.schalter button{flex:1}
 .stufe{color:var(--hell);letter-spacing:2px;margin-right:6px}.stufe i{font-style:normal;opacity:.22}
 .reiter button{font-size:13px}
+/* Einheitliche Abstände */
+label+input:not([type=file]),label+select{display:block;margin-top:6px}
+.haken input{margin-top:0}
+input+details{margin-top:12px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.knopf{height:auto;min-height:44px;line-height:1.25;text-align:center}
+summary+h3{margin-top:4px}
+dialog .zeile+p,dialog p.zeile{margin-top:8px}
+dialog p.zeile{display:grid;grid-template-columns:1fr 1fr}
+dialog p.zeile .knopf{font-size:13px;width:100%}
+.suchknoepfe{margin-top:8px}
+/* Vier gleich breite Reiter, Symbol über dem Namen */
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 0;font-size:12px}
