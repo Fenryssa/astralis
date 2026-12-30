@@ -1,6 +1,7 @@
 import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
+import { ASZENDENT, IM_ZEICHEN, IM_HAUS } from './deutungen.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -94,9 +95,8 @@ function deutungAnsicht(k) {
   const istAsz = ansicht.planet === 'Aszendent';
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc, haus: 1 } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon), thema = istAsz ? 'dein Auftreten und wie du Neuem begegnest' : T.THEMA[x.name];
-  const modern = `<h3>Modern westlich</h3><p>Thema: ${thema}. Im Zeichen ${ZEICHEN[z]} zeigt sich das ${T.STIL[z]}.</p>
-    ${x.haus && !istAsz ? `<p>Im ${x.haus}. Haus spielt sich das vor allem bei diesem Thema ab: ${T.HAUS[x.haus - 1]}.</p>` : ''}
-    <p>Wo lebst du das schon, und wo wünschst du dir mehr davon?</p>`;
+  const modern = `<h3>Modern westlich</h3><p>${istAsz ? ASZENDENT[z] : IM_ZEICHEN[x.name][z]}</p>
+    ${x.haus && !istAsz ? `<h3>Im ${x.haus}. Haus · ${T.HAUS[x.haus - 1]}</h3><p>${IM_HAUS[x.name][x.haus - 1]}</p>` : ''}`;
   const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
   let hell = `<h3>Hellenistisch</h3><p>${herr} regiert das Zeichen ${ZEICHEN[z]}.`;
   if (k.achsen) {
