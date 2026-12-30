@@ -1,5 +1,6 @@
 import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
+import { paarAnsicht, ARTEN } from './paaransicht.js';
 import { zeitAnsicht } from './zeitansicht.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
@@ -45,11 +46,12 @@ function laden() {
     haeuser: ['placidus', 'ganz', 'gleich', 'porphyrius'].includes(s.haeuser) ? s.haeuser : 'auto', siderisch: s.siderisch === true,
     punkte: Array.isArray(s.punkte) ? s.punkte.filter(id => ZUSATZ.some(z => z[0] === id)) : ['suedknoten', 'lilith', 'chiron'],
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
+    partner: typeof s.partner === 'string' ? s.partner : null, beziehung: ARTEN.some(x => x[0] === s.beziehung) ? s.beziehung : 'liebe',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -84,7 +86,7 @@ const schalter = (art, werte, aktiv) => `<div class="schalter">${werte.map(([w, 
 const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function kopf() {
-  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['stil', 'spark', 'Stil']];
+  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['stil', 'spark', 'Stil']];
   return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#c3c9d6"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
@@ -375,6 +377,10 @@ function transitSeite(k) {
   return `${titel(k, 'Transite')}<section class="panel">${zeitReiter()}${ansicht.zeit === 'heute' ? transitAnsicht(k) : (ansicht.zeit === 'kalender' ? '' : tagFeld()) + zeitAnsicht(k, S, ansicht, quelle)}</section>`;
 }
 
+function paarSeite(k) {
+  return `${titel(k, 'Paare')}<section class="panel">${paarAnsicht({ S, ansicht, profile: [BEISPIEL, ...S.profile].filter(p => p.id !== 'beispiel' || k.p.id === 'beispiel' || !S.profile.some(x => x.id !== k.p.id)), ich: k.p, esc, quelle })}</section>`;
+}
+
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
   if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
@@ -459,7 +465,7 @@ function filtern() {
 }
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, stil: stilAnsicht };
+  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, stil: stilAnsicht };
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
   filtern();
   pinsBauen();
@@ -478,7 +484,9 @@ function profilDialog() {
 }
 
 let ortWahl = null;
-function formular(id) {
+let fuerPartner = false;
+function formular(id, partner = false) {
+  fuerPartner = partner;
   const p = S.profile.find(x => x.id === id);
   ortWahl = p ? { ort: p.ort, lat: p.lat, lon: p.lon, tz: p.tz } : null;
   zeige(`<div class="zeile"><h2>${p ? 'Profil bearbeiten' : 'Neues Profil'}</h2>${zu}</div>
@@ -521,7 +529,8 @@ function speichern(form) {
   if (!gueltig(p)) return melde('Diese Angaben kann ich nicht verarbeiten.');
   const i = S.profile.findIndex(x => x.id === p.id);
   if (i < 0) S.profile.push(p); else S.profile[i] = p;
-  S.aktiv = p.id; sichern(); dlg.close(); zeichnen();
+  if (fuerPartner) S.partner = p.id; else S.aktiv = p.id;
+  sichern(); dlg.close(); zeichnen();
 }
 
 function exportieren() {
@@ -562,6 +571,8 @@ document.addEventListener('click', e => {
   else if (d.planet) { ansicht.planet = d.planet; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); }
   else if (d.deutung) ansicht.deutung = d.deutung;
   else if (d.zeit) ansicht.zeit = d.zeit;
+  else if (d.paar) ansicht.paar = d.paar;
+  else if (d.beziehung) S.beziehung = d.beziehung;
   else if (d.jahr) ansicht.jahr = Math.min(2100, Math.max(1900, ansicht.jahr + +d.jahr));
   else if (d.haus) {
     ansicht.tab = 'deutung'; ansicht.deutung = 'haeuser'; ansicht.offen.add(+d.haus); sichern(); zeichnen();
@@ -576,6 +587,7 @@ document.addEventListener('click', e => {
   else if (d.aktion === 'teilen') return teilen();
   else if (d.aktion === 'profile') return profilDialog();
   else if (d.aktion === 'neu') return formular();
+  else if (d.aktion === 'neu-partner') return formular(undefined, true);
   else if (d.aktion === 'suche') return ortSuche();
   else if (d.aktion === 'export') return exportieren();
   else if (d.aktion === 'zu') return dlg.close();
@@ -601,6 +613,7 @@ document.addEventListener('change', e => {
     S.boards[S.anlass] = url; sichern(); zeichnen();
   }
   else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.id === 'partner') { S.partner = t.value; sichern(); zeichnen(); }
   else if (t.id === 'kalfilter') { ansicht.kalfilter = t.value; zeichnen(); }
   else if (t.id === 'haeuserwahl') { S.haeuser = t.value; sichern(); zeichnen(); }
   else if (t.dataset.punkt) { S.punkte = ZUSATZ.map(z => z[0]).filter(id => id === t.dataset.punkt ? t.checked : S.punkte.includes(id)); sichern(); zeichnen(); }

@@ -23,6 +23,10 @@ export const QUELLEN = {
   releasing2: { text: 'Moderne Web-Quelle: Kerykeion, Einführung ins Zodiacal Releasing', url: 'https://kerykeion.net/content/learn-astrology/predictive-zodiacal-releasing-introduction' },
   progression: { text: 'Moderne Web-Quelle: Wikipedia (englisch), Astrological progression', url: 'https://en.wikipedia.org/wiki/Astrological_progression' },
   returns: { text: 'Moderne Web-Quelle: Astrodienst, Artikel zu Returns', url: 'https://www.astro.com/cgi/xa.cgi/astrologia/aa_article250915_e.htm' },
+  synastrie: { text: 'Moderne Web-Quelle: Kerykeion, Synastrie lesen', url: 'https://kerykeion.net/content/learn-astrology/synastry-reading-guide' },
+  overlays: { text: 'Moderne Web-Quelle: Augurine, House Overlays', url: 'https://www.augurine.com/tools/house-overlays-synastry-calculator' },
+  composite: { text: 'Moderne Web-Quelle: Augurine, Composite Chart', url: 'https://www.augurine.com/learn/what-is-a-composite-chart' },
+  davison: { text: 'Moderne Web-Quelle: Augurine, Davison und Composite', url: 'https://www.augurine.com/learn/davison-vs-composite-chart' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

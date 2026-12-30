@@ -90,7 +90,7 @@ dialog p.zeile{display:grid;grid-template-columns:1fr 1fr}
 dialog p.zeile .knopf{font-size:13px;width:100%}
 .suchknoepfe{margin-top:8px}
 /* Vier gleich breite Reiter, Symbol über dem Namen */
-nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav{display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 0;font-size:12px}
 
 .termin { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
@@ -102,3 +102,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;
 .bahn i { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #b0405a; border: 1px solid #e6ebf5; }
 .bahn u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e6ebf5; }
 .strahl-achse { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 12px; opacity: .7; }
+.reiter { flex-wrap: wrap; }
+.schalter button { min-width: 0; }
+@media (max-width: 360px) { .panel > .schalter button { padding: 0 4px; font-size: 13px; } .reiter button { font-size: 13px; padding: 0 4px; } }
+.schalter.arten { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 10px; }
