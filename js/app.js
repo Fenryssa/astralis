@@ -1,3 +1,4 @@
+import { STIL, BOARDS, pinSuche } from './stil.js';
 import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
@@ -38,6 +39,7 @@ function laden() {
     profile: (s.profile || []).filter(gueltig), aktiv: s.aktiv || 'beispiel',
     stufe: s.stufe === 'experte' ? 'experte' : 'basis', schule: s.schule === 'klassisch' ? 'klassisch' : 'modern',
     linien: s.linien !== false, grade: s.grade !== false,
+    anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' ? s.richtung : 'dunkel bordeaux gold',
   };
 }
 const S = laden();
@@ -62,7 +64,7 @@ const schalter = (art, werte, aktiv) => `<div class="schalter">${werte.map(([w, 
 const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function kopf() {
-  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite']];
+  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['stil', 'spark', 'Stil']];
   return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#d9b878"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
@@ -240,10 +242,34 @@ function transitAnsicht(k) {
   }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 
+function stilAnsicht(k) {
+  const venus = k.planeten.find(p => p.name === 'Venus');
+  const stellen = [['Venus', zeichen(venus.lon)]];
+  if (k.achsen) stellen.push(['Aszendent', zeichen(k.achsen.asc)]);
+  const raster = namen => `<div class="pins">${namen.map(n => `<img src="img/stil/${n}.webp" alt="" loading="lazy">`).join('')}</div>`;
+  const anlass = S.anlass === 'anlass' ? 'besonderer Anlass' : 'Alltag';
+  const lang = S.stufe === 'experte';
+  const karten = stellen.map(([wer, z]) => {
+    const s = STIL[z], zeilen = [['Teile', s.teile], ['Stoffe', s.stoffe]].concat(lang ? [['Zubehör', s.zubehoer], ['Haare und Make-up', s.beauty]] : []);
+    const knoepfe = ['Outfit', 'Kleider und Stoffe', 'Schmuck', 'Haare und Make-up'].map((t, i) => `<a class="knopf" target="_blank" rel="noopener noreferrer" data-suche="${esc(s.suche[i])}" href="${esc(pinSuche(`${s.suche[i]} ${S.richtung} ${anlass}`))}">${t}</a>`).join('');
+    return `<h2 style="margin-top:22px">${wer} in ${ZEICHEN[z]}</h2>
+    <div class="farben">${s.farben.map(([n, c]) => `<span><i style="background:${c}"></i>${n.replace('weiss', 'weiß').replace('gruen', 'grün').replace('koenig', 'könig').replace('kuerbis', 'kürbis')}</span>`).join('')}</div>
+    ${zeilen.map(([t, v]) => `<p><b>${t}:</b> ${v}</p>`).join('')}
+    ${BOARDS[z] ? raster(BOARDS[z]) : ''}
+    <h3>Auf Pinterest suchen</h3><div class="suchknoepfe">${knoepfe}</div>
+    <p class="zart">Moderne Web-Quelle (Trend): <a target="_blank" rel="noopener noreferrer" href="${s.url}">Astrostyle, Stil für ${ZEICHEN[z]}</a></p>`;
+  }).join('');
+  return `${titel(k, 'Stil')}<section class="panel">
+  ${schalter('anlass', [['alltag', 'Alltag'], ['anlass', 'Besonderer Anlass']], S.anlass)}
+  <label for="richtung">Deine Richtung (kommt in die Pinterest-Suche)</label><input id="richtung" type="text" value="${esc(S.richtung)}">
+  <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass])}${karten}
+  <p class="zart" style="margin-top:18px">Die Bilder sind KI-erzeugt und zeigen Stimmungen, keine Produkte. Die Quelle beschreibt Zeichen allgemein; die Anwendung auf Venus und Aszendent ist unsere Entscheidung.${lang ? '' : ' Mehr Details: oben auf Experte tippen.'} Astrologie ist keine Wissenschaft.</p></section>`;
+}
+
 let K;
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitAnsicht };
+  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitAnsicht, stil: stilAnsicht };
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
 }
 
@@ -329,6 +355,7 @@ document.addEventListener('click', e => {
   if (d.tab) ansicht.tab = d.tab;
   else if (d.liste) ansicht.liste = d.liste;
   else if (d.stufe) S.stufe = d.stufe;
+  else if (d.anlass) S.anlass = d.anlass;
   else if (d.schule) S.schule = d.schule;
   else if (d.planet) { ansicht.planet = d.planet; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); }
   else if (d.deutung) ansicht.deutung = d.deutung;
@@ -358,7 +385,8 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
+  if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
   else if (t.id === 'tag' && t.value) { ansicht.tag = t.value; zeichnen(); }
   else if (t.id === 'import' && t.files[0]) importieren(t.files[0]);
   else if (t.dataset.option) { S[t.dataset.option] = t.checked; sichern(); zeichnen(); }
