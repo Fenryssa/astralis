@@ -27,6 +27,8 @@ export const QUELLEN = {
   overlays: { text: 'Moderne Web-Quelle: Augurine, House Overlays', url: 'https://www.augurine.com/tools/house-overlays-synastry-calculator' },
   composite: { text: 'Moderne Web-Quelle: Augurine, Composite Chart', url: 'https://www.augurine.com/learn/what-is-a-composite-chart' },
   davison: { text: 'Moderne Web-Quelle: Augurine, Davison und Composite', url: 'https://www.augurine.com/learn/davison-vs-composite-chart' },
+  astrokarte: { text: 'Moderne Web-Quelle: Almanac, Astrocartography', url: 'https://www.almanac.com/astrocartography-explained-find-your-best-places-live' },
+  astrokarte2: { text: 'Moderne Web-Quelle: Prokerala, Linien und Winkel', url: 'https://www.prokerala.com/astrology/understanding-the-lines-and-angles-on-your-astrocartography-map.htm' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

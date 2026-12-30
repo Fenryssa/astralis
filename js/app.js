@@ -1,5 +1,7 @@
 import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
+import { orteAnsicht, weltLaden, alleOrte } from './orteansicht.js';
+import { ZIELE, KOERPER } from './orte.js';
 import { paarAnsicht, ARTEN } from './paaransicht.js';
 import { zeitAnsicht } from './zeitansicht.js';
 import { rad, stern, icon } from './rad.js';
@@ -46,12 +48,14 @@ function laden() {
     haeuser: ['placidus', 'ganz', 'gleich', 'porphyrius'].includes(s.haeuser) ? s.haeuser : 'auto', siderisch: s.siderisch === true,
     punkte: Array.isArray(s.punkte) ? s.punkte.filter(id => ZUSATZ.some(z => z[0] === id)) : ['suedknoten', 'lilith', 'chiron'],
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
+    orte: (Array.isArray(s.orte) ? s.orte : []).filter(o => o && typeof o.name === 'string' && Number.isFinite(o.lat) && Number.isFinite(o.lon)).slice(0, 30),
+    linienPlaneten: Array.isArray(s.linienPlaneten) ? s.linienPlaneten.filter(n => KOERPER.some(x => x[0] === n)) : ['Sonne', 'Mond', 'Venus', 'Jupiter'],
     partner: typeof s.partner === 'string' ? s.partner : null, beziehung: ARTEN.some(x => x[0] === s.beziehung) ? s.beziehung : 'liebe',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', ort: null, ziel: 'liebe', wzoom: 2, jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -86,7 +90,7 @@ const schalter = (art, werte, aktiv) => `<div class="schalter">${werte.map(([w, 
 const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function kopf() {
-  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['stil', 'spark', 'Stil']];
+  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['orte', 'globe', 'Orte'], ['stil', 'spark', 'Stil']];
   return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#c3c9d6"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
@@ -381,6 +385,22 @@ function paarSeite(k) {
   return `${titel(k, 'Paare')}<section class="panel">${paarAnsicht({ S, ansicht, profile: [BEISPIEL, ...S.profile].filter(p => p.id !== 'beispiel' || k.p.id === 'beispiel' || !S.profile.some(x => x.id !== k.p.id)), ich: k.p, esc, quelle })}</section>`;
 }
 
+const orteSeite = k => `${titel(k, 'Orte')}<section class="panel">${orteAnsicht({ k, S, ansicht, esc, quelle })}</section>`;
+
+// Ortssuche und Karte: Ort wählen, Zoom merken
+function waehleOrt(o) { ansicht.ort = o; zeichnen(); }
+async function ortMerken() {
+  const feld = document.getElementById('ortsuche'), name = feld.value.trim(), fehler = document.getElementById('ortfehler');
+  if (name.length < 2) return void (fehler.textContent = 'Bitte gib einen Ortsnamen ein.');
+  try {
+    const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=de`)).json();
+    const t = r.results?.[0];
+    if (!t) return void (fehler.textContent = 'Diesen Ort habe ich nicht gefunden.');
+    const o = { name: t.name, lat: t.latitude, lon: t.longitude };
+    S.orte = [o, ...S.orte.filter(x => x.name !== o.name)].slice(0, 30); sichern(); waehleOrt(o);
+  } catch { fehler.textContent = 'Die Suche braucht gerade Internet.'; }
+}
+
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
   if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
@@ -465,8 +485,12 @@ function filtern() {
 }
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, stil: stilAnsicht };
+  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, orte: orteSeite, stil: stilAnsicht };
+  if (ansicht.tab === 'orte') weltLaden().then(() => { const w = document.getElementById('welt')?.firstElementChild; if (w && !w.getAttribute('d')) zeichnen(); }).catch(() => {});
+  const links = document.querySelector('.kartenrahmen')?.scrollLeft;
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
+  const rahmen = document.querySelector('.kartenrahmen');
+  if (rahmen) { rahmen.style.setProperty('--zoom', ansicht.wzoom); rahmen.scrollLeft = links ?? (K.p.lon + 180) / 360 * rahmen.scrollWidth - rahmen.clientWidth / 2; }
   filtern();
   pinsBauen();
 }
@@ -561,6 +585,12 @@ function anzeigeDialog() {
 document.addEventListener('click', e => {
   const p = e.target.closest('[data-rad]');
   if (p) { dlg.close(); ansicht.planet = p.dataset.rad; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); return zeichnen(); }
+  const welt = e.target.closest('#welt');
+  if (welt) {
+    const pkt = new DOMPoint(e.clientX, e.clientY).matrixTransform(welt.getScreenCTM().inverse());
+    const lat = Math.max(-66, Math.min(66, 90 - pkt.y)), lon = Math.max(-180, Math.min(180, pkt.x - 180));
+    return waehleOrt({ name: `Ort ${Math.abs(lat).toFixed(0)}° ${lat < 0 ? 'Süd' : 'Nord'}, ${Math.abs(lon).toFixed(0)}° ${lon < 0 ? 'West' : 'Ost'}`, lat, lon });
+  }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.tab) ansicht.tab = d.tab;
@@ -572,6 +602,13 @@ document.addEventListener('click', e => {
   else if (d.deutung) ansicht.deutung = d.deutung;
   else if (d.zeit) ansicht.zeit = d.zeit;
   else if (d.paar) ansicht.paar = d.paar;
+  else if (d.ziel) ansicht.ziel = d.ziel;
+  else if (d.linie) S.linienPlaneten = S.linienPlaneten.includes(d.linie) ? S.linienPlaneten.filter(n => n !== d.linie) : [...S.linienPlaneten, d.linie];
+  else if (d.wzoom) ansicht.wzoom = Math.min(4, Math.max(1, ansicht.wzoom + +d.wzoom));
+  else if (d.gemerkt) return waehleOrt(S.orte[+d.gemerkt]);
+  else if (d.stadt) { waehleOrt(alleOrte(S)[+d.stadt]); return document.querySelector('.kartenrahmen').scrollIntoView(); }
+  else if (d.aktion === 'ort-merken') return ortMerken();
+  else if (d.aktion === 'ort-weg') { S.orte = S.orte.filter(o => o.name !== ansicht.ort.name); ansicht.ort = null; }
   else if (d.beziehung) S.beziehung = d.beziehung;
   else if (d.jahr) ansicht.jahr = Math.min(2100, Math.max(1900, ansicht.jahr + +d.jahr));
   else if (d.haus) {

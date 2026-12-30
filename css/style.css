@@ -90,7 +90,7 @@ dialog p.zeile{display:grid;grid-template-columns:1fr 1fr}
 dialog p.zeile .knopf{font-size:13px;width:100%}
 .suchknoepfe{margin-top:8px}
 /* Vier gleich breite Reiter, Symbol über dem Namen */
-nav{display:grid;grid-template-columns:repeat(5,1fr)}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 0;font-size:12px}
 
 .termin { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
@@ -106,3 +106,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;
 .schalter button { min-width: 0; }
 @media (max-width: 360px) { .panel > .schalter button { padding: 0 4px; font-size: 13px; } .reiter button { font-size: 13px; padding: 0 4px; } }
 .schalter.arten { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 10px; }
+
+.kartenrahmen { overflow: auto; border-radius: 12px; border: 1px solid rgba(195, 201, 214, .2); background: #0b0d1a; }
+#welt { display: block; width: calc(var(--zoom, 1) * 100%); height: auto; aspect-ratio: 360 / 150; touch-action: pan-x pan-y; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips button { border: 1px solid rgba(195, 201, 214, .25); border-radius: 999px; padding: 0 12px; min-height: 40px; font-size: 13px; }
+.chips button[aria-pressed=true] { border-color: var(--f, #c3c9d6); box-shadow: inset 0 -3px 0 var(--f, #c3c9d6); }
+.chips button[aria-pressed=false] { opacity: .65; }
+button.rang { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 10px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
