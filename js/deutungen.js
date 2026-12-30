@@ -14,53 +14,69 @@ export const QUELLEN = {
 // Reihenfolge: Widder bis Fische
 export const IM_ZEICHEN = {
   Sonne: [
-    'Kraft und Energie prägen deinen Grundcharakter: ehrgeizig, strebsam, begeisterungsfähig.',
-    'Fest, ausdauernd und entschlossen. Du gehst eher langsam, vorsichtig und praktisch vor.',
-    'Zwei Seiten in dir, unruhig und reizbar, mit Wünschen, die vor allem geistiger Art sind. Der Wille ist stark.',
-    'Sehr empfindsam und gefühlvoll, mit starkem Festhalten an dem, was dir wichtig ist. Du spürst, wie es anderen geht; Selbstvertrauen darf wachsen.',
-    'Herzlich und aufrichtig in der Zuneigung, standhaft, selbstständig und großmütig. Herzensthemen spielen eine große Rolle.',
-    'Praktisch und unterscheidend: Du prüfst genau. Familie und häusliche Instinkte sind deutlich ausgeprägt.',
-    'Harmonisch, mit Gespür für Gerechtigkeit und großer Fähigkeit zu vergleichen. Du nimmst eher wahr, als lange zu grübeln, und hast geistigen Ehrgeiz.',
-    'Fest, entschlossen und zurückhaltend, mit Würde und Stolz. Du hast viel Selbstbeherrschung, Unabhängigkeit und Fleiß.',
-    'Es zieht dich zu Wissenschaft, Philosophie und Religion. Du bist rege, rastlos, offen, ehrlich, treu und freiheitsliebend.',
-    'Ehrgeizig und unabhängig, mit starkem Charakter und Gerechtigkeitssinn. Du willst so weit wie möglich kommen.',
-    'Fein und menschenfreundlich: treu, gerecht und mit weitem Mitgefühl für alle.',
-    'Gefühlvoll, aufnehmend und nachdenklich, mit einer tiefen inneren Natur und Neigung zum Verborgenen.',
+    'Du hast viel Kraft und Energie. Du bist ehrgeizig, willst vorankommen und lässt dich leicht begeistern.',
+    'Du bist standhaft, ausdauernd und entschlossen. Du gehst lieber langsam, vorsichtig und praktisch vor.',
+    'In dir stecken zwei Seiten. Du bist oft unruhig und gereizt, und dein Kopf will viel. Dein Wille ist stark.',
+    'Du fühlst sehr viel und hältst fest, was dir wichtig ist. Du spürst, wie es anderen geht. Dir selbst darfst du mehr zutrauen.',
+    'Du bist herzlich, treu, selbstständig und großzügig. Herzensdinge sind dir sehr wichtig.',
+    'Du bist praktisch und schaust genau hin. Familie und Zuhause liegen dir am Herzen.',
+    'Du magst Harmonie und Fairness und vergleichst gut. Du erfasst Dinge schnell, ohne lange zu grübeln, und willst geistig vorankommen.',
+    'Du bist entschlossen, zurückhaltend und stolz. Du kannst dich gut beherrschen, bist unabhängig und fleißig.',
+    'Wissen, Sinnfragen und Glaube ziehen dich an. Du bist rege, offen, ehrlich, treu und brauchst Freiheit.',
+    'Du bist ehrgeizig, unabhängig und gerecht. Du hast Charakter und willst weit kommen.',
+    'Du bist menschlich, treu und gerecht. Dein Mitgefühl gilt allen.',
+    'Du bist gefühlvoll, nimmst viel auf und denkst viel nach. Du hast ein tiefes Innenleben und magst das Geheimnisvolle.',
   ],
   Mond: [
-    'Du begeisterst dich, bist impulsiv und willst deinen eigenen Weg gehen: unabhängig, auf dich selbst gestellt und wenig konventionell.',
-    'Ruhig, beharrlich und bestimmt. Du hältst an Bewährtem fest und hast Sinn für Besitz, Geselligkeit, Musik und Malerei.',
-    'Stärkt den Verstand: Liebe zu Büchern und Lernen, beweglich im Kopf und im Körper, geschickt mit den Händen. Dranbleiben ist die Übung.',
-    'Häuslich, der Familie verbunden, freundlich, fantasievoll und wandelbar. Du nimmst deine Umgebung stark auf und fühlst mit.',
-    'Ehrgeizig und warmherzig, gern in verantwortlicher Rolle. Aufrichtig in der Liebe, mit Sinn für Musik, Dichtung und Schönes.',
-    'Gutes Gedächtnis, du lernst leicht. Eher still, gelassen und wenig auftrumpfend, mit vielen Freundschaften.',
-    'Beliebt, liebevoll und gesellig, mit Liebe zu Musik und Kunst. Vieles entsteht für dich gemeinsam mit anderen.',
-    'Fest, selbstbewusst und geradeheraus, fähig zu harter Arbeit und gern genießend. Achte auf Sturheit und Groll.',
-    'Lebhaft und rastlos, gern in Bewegung und auf Reisen. Aufrichtig, gutmütig und eine natürliche Lehrerin.',
-    'Du wirst leicht vor Publikum sichtbar und hast Talent zum Leiten. Du rechnest vorsichtig; achte darauf, die Gefühle anderer mitzudenken.',
-    'Angezogen vom Ungewöhnlichen, mit weitem Mitgefühl. Gern in Gruppen Gleichgesinnter und zugleich sehr unabhängig.',
-    'Still, zurückgezogen und gelassen, zugleich abwechslungsliebend. Fantasie, Dichtung und Musik berühren dich; Mut und Nüchternheit darfst du stärken.',
+    'Du bist schnell begeistert und impulsiv und willst deinen eigenen Weg gehen. Unabhängigkeit ist dir wichtiger als Gewohnheit.',
+    'Du bist ruhig, beharrlich und bestimmt. Du hältst an Bewährtem fest und magst schöne Dinge, Gesellschaft, Musik und Malerei.',
+    'Du liebst Bücher und Lernen, bist wendig im Kopf und geschickt mit den Händen. Deine Übung ist Dranbleiben.',
+    'Zuhause und Familie sind dir wichtig. Du bist freundlich, fantasievoll und wandelbar, nimmst deine Umgebung stark auf und fühlst mit.',
+    'Du bist ehrgeizig und warmherzig und übernimmst gern Verantwortung. In der Liebe bist du ehrlich. Du magst Musik, Gedichte und Schönes.',
+    'Du hast ein gutes Gedächtnis und lernst leicht. Du bist eher still und gelassen, drängst dich nicht vor und hast viele Freunde.',
+    'Du bist beliebt, liebevoll und gesellig und liebst Musik und Kunst. Vieles gelingt dir zusammen mit anderen.',
+    'Du bist selbstbewusst und direkt, kannst hart arbeiten und genießt gern. Pass auf, dass du nicht stur wirst oder lange grollst.',
+    'Du bist lebhaft und unruhig und gern unterwegs. Du bist ehrlich und gutmütig und kannst anderen gut etwas beibringen.',
+    'Du schaust kritisch und tief und bleibst dabei diplomatisch. Du gibst nicht auf, bis du es weißt. Du bist praktisch und sparsam.',
+    'Du bist originell, unabhängig und freiheitsliebend, hast hohe Ideale und viele kluge Bekannte.',
+    'Deine Fantasie liegt oft erstaunlich richtig.',
   ],
 };
 
 // Sepharial: Wirkung eines Planeten in gutem bzw. schwierigem Aspekt
 export const ASPEKT_GUT = {
-  Neptun: 'Genie und Eingebung', Uranus: 'Originalität und Erfindergeist', Saturn: 'Standhaftigkeit und Treue',
-  Jupiter: 'Wohlwollen und Heiterkeit', Mars: 'Energie und Tatkraft', Sonne: 'Würde und Unabhängigkeit',
-  Venus: 'Liebenswürdigkeit und Kunstsinn', Merkur: 'Wachheit und Einfallsreichtum', Mond: 'Anmut und Idealismus',
+  Neptun: 'Du hast besondere Eingebungen.',
+  Uranus: 'Du hast originelle, erfinderische Ideen.',
+  Saturn: 'Du bist standhaft und treu.',
+  Jupiter: 'Du bist wohlwollend und gut gelaunt.',
+  Mars: 'Du hast Energie und packst an.',
+  Sonne: 'Du trittst würdevoll und unabhängig auf.',
+  Venus: 'Du bist liebenswürdig und kunstsinnig.',
+  Merkur: 'Du bist hellwach und findest Lösungen.',
+  Mond: 'Du hast Anmut und Ideale.',
 };
 export const ASPEKT_SCHWER = {
-  Neptun: 'fixe Ideen', Uranus: 'Eigensinn und Überspanntheit', Saturn: 'Misstrauen und Unaufrichtigkeit',
-  Jupiter: 'Prahlerei und Verschwendung', Mars: 'Heftigkeit und Zerstörungsdrang', Sonne: 'Eitelkeit und Ichbezogenheit',
-  Venus: 'Genusssucht und Unordnung', Merkur: 'Neugier und Einmischung', Mond: 'Unbeständigkeit und Ungeschick',
+  Neptun: 'Du verrennst dich leicht in eine Idee.',
+  Uranus: 'Du wirst leicht eigensinnig und überdreht.',
+  Saturn: 'Du misstraust schnell und bist nicht immer ganz offen.',
+  Jupiter: 'Du übertreibst leicht, beim Reden und beim Geld.',
+  Mars: 'Du wirst leicht heftig und machst dabei etwas kaputt.',
+  Sonne: 'Du kreist leicht um dich selbst.',
+  Venus: 'Du genießt leicht zu viel und verlierst die Ordnung.',
+  Merkur: 'Du bist neugierig und mischst dich leicht ein.',
+  Mond: 'Du bist wechselhaft und dabei etwas ungeschickt.',
 };
 
 // Sepharial beschreibt nur diese Transite
 export const TRANSITE = {
-  'Uranus-Venus': 'eine Liebesgeschichte, eine romantische Anziehung.', 'Mars-Venus': 'leidenschaftliche Liebe.',
-  'Saturn-Venus': 'Enttäuschung oder Verlust in Herzensdingen.', 'Neptun-Venus': 'Verwicklungen, mit der Gefahr, in die Irre geführt zu werden.',
-  'Saturn-Merkur': 'Schwermut und Fehlurteile.', 'Mars-Merkur': 'ein erhitzter Kopf: Impulsivität, Ärger und Streitgespräche.',
-  'Uranus-Merkur': 'ein eigensinniger Kopf, der sprunghafte Wege geht.', 'Neptun-Merkur': 'Täuschungen, böse Vorahnungen und Hang zur Heimlichkeit.',
+  'Uranus-Venus': 'Eine Liebesgeschichte oder romantische Anziehung ist möglich.',
+  'Mars-Venus': 'Zeit für leidenschaftliche Liebe.',
+  'Saturn-Venus': 'In Herzensdingen kann es Enttäuschung oder Verlust geben.',
+  'Neptun-Venus': 'Es kann verwickelt werden. Pass auf, dass du nicht in die Irre geführt wirst.',
+  'Saturn-Merkur': 'Die Stimmung ist gedrückt, und du urteilst leicht falsch.',
+  'Mars-Merkur': 'Dein Kopf ist erhitzt. Du reagierst impulsiv und streitest schneller.',
+  'Uranus-Merkur': 'Deine Gedanken springen und gehen eigene Wege.',
+  'Neptun-Merkur': 'Pass auf Täuschungen und düstere Ahnungen auf. Auch Heimlichkeiten liegen nahe.',
 };
 
 // Positive Aspekte gut, gespannte schwer; Konjunktion laut Sepharial: mit Mars, Saturn, Uranus, Neptun schwierig
@@ -69,5 +85,5 @@ export function aspektText(a, b, art) {
   if (!ASPEKT_GUT[a] || !ASPEKT_GUT[b]) return '';
   const schwer = art === 'spannung' || (art === 'neutral' && (HART.includes(a) || HART.includes(b)));
   const t = schwer ? ASPEKT_SCHWER : ASPEKT_GUT;
-  return `${schwer ? 'Schwierig' : 'Günstig'}. ${a}: ${t[a]}. ${b}: ${t[b]}.`;
+  return `${schwer ? 'Schwierig: Diese beiden reiben sich.' : 'Günstig: Diese beiden helfen sich.'}\n\n${a}: ${t[a]}\n\n${b}: ${t[b]}`;
 }
