@@ -8,6 +8,15 @@ export const QUELLEN = {
   zain: { text: 'C. C. Zain, Brotherhood of Light Lessons (Church of Light)', url: 'https://archive.org/details/brotherhood-of-light-21-lessons' },
   sibly: { text: 'Ebenezer Sibly, A New and Complete Illustration of the Celestial Science of Astrology (Ausgabe 1826)', url: 'https://archive.org/details/newcompleteillus00sibluoft' },
   leoHaeuser: { text: 'Alan Leo, How to Judge a Nativity', url: 'https://archive.org/details/howtojudgenativi00leoa' },
+  wikiSekte: { text: 'Moderne Web-Quelle: Wikipedia, Astrology of sect (englisch)', url: 'https://en.wikipedia.org/wiki/Astrology_of_sect' },
+  wikiWuerden: { text: 'Moderne Web-Quelle: Wikipedia, Essential dignity und Decan (Tabellen nach Lilly)', url: 'https://en.wikipedia.org/wiki/Essential_dignity' },
+  augurine: { text: 'Moderne Web-Quelle: Augurine, ägyptische Grenzen', url: 'https://www.augurine.com/learn/planetary-bounds' },
+  kerykeionTripl: { text: 'Moderne Web-Quelle: Kerykeion, Triplizitäten nach Dorotheus', url: 'https://kerykeion.net/content/learn-astrology/traditional-dorothean-triplicity' },
+  skyscript: { text: 'Moderne Web-Quelle: Skyscript-Glossar (Sonnennähe)', url: 'https://gwern.net/doc/www/www.skyscript.co.uk/4c02da8d3d84d9ee902874692f07795f38351c43.html' },
+  obsidian: { text: 'Moderne Web-Quelle: Sadalsuud, Guide to Reading Your Own Natal Chart (Hausarten)', url: "https://publish.obsidian.md/sadalsvvd/Astrology/Sadalsuud's+Guide+to+Reading+Your+Own+Natal+Chart" },
+  nylonRetro: { text: 'Trend: Nylon, Retrograde planets in your natal chart', url: 'https://nylon.com/life/retrograde-planets-natal-chart-explained' },
+  yod: { text: 'Trend: Astrostyle, Yod', url: 'https://astrostyle.com/astrology/yod-in-astrology' },
+  stellium: { text: 'Trend: Astrostyle, Stellium', url: 'https://astrostyle.com/astrology/stellium/' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

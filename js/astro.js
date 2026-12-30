@@ -88,6 +88,21 @@ export const ASPEKTE = [
   { name: 'Opposition', sym: '☍', winkel: 180, orb: 7, art: 'spannung' },
 ];
 
+// Nebenaspekte mit engem Orb; sie werden nur in der Analyse gezeigt.
+export const NEBENASPEKTE = [
+  { name: 'Halbsextil', winkel: 30, orb: 1.5 }, { name: 'Halbquadrat', winkel: 45, orb: 2 }, { name: 'Quintil', winkel: 72, orb: 1.5 },
+  { name: 'Anderthalbquadrat', winkel: 135, orb: 2 }, { name: 'Quinkunx', winkel: 150, orb: 2.5 },
+];
+export function nebenaspekte(liste) {
+  const out = [];
+  for (let i = 0; i < liste.length; i++) for (let j = i + 1; j < liste.length; j++) {
+    let d = Math.abs(liste[i].lon - liste[j].lon) % 360; if (d > 180) d = 360 - d;
+    const art = NEBENASPEKTE.find(n => Math.abs(d - n.winkel) <= n.orb);
+    if (art) out.push({ ...art, orb: Math.abs(d - art.winkel), a: liste[i], b: liste[j] });
+  }
+  return out.sort((x, y) => x.orb - y.orb);
+}
+
 export function aspekt(a, b, maxOrb) {
   let d = Math.abs(a - b) % 360; if (d > 180) d = 360 - d;
   for (const art of ASPEKTE) {
@@ -97,11 +112,13 @@ export function aspekt(a, b, maxOrb) {
   return null;
 }
 
-export function aspekte(liste) {
+// Enge Orben als Wahl: nur die wirklich genauen Aspekte
+const ENG = { 0: 5, 60: 3, 90: 4, 120: 4, 180: 5 };
+export function aspekte(liste, eng = false) {
   const out = [];
   for (let i = 0; i < liste.length; i++) for (let j = i + 1; j < liste.length; j++) {
     const a = aspekt(liste[i].lon, liste[j].lon);
-    if (a) out.push({ ...a, a: liste[i], b: liste[j] });
+    if (a && (!eng || a.orb <= ENG[a.winkel])) out.push({ ...a, a: liste[i], b: liste[j] });
   }
   return out.sort((x, y) => x.orb - y.orb);
 }

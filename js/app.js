@@ -39,7 +39,7 @@ function laden() {
   return {
     profile: (s.profile || []).filter(gueltig), aktiv: s.aktiv || 'beispiel',
     stufe: s.stufe === 'experte' ? 'experte' : 'basis', schule: s.schule === 'klassisch' ? 'klassisch' : 'modern',
-    linien: s.linien !== false, grade: s.grade !== false,
+    linien: s.linien !== false, grade: s.grade !== false, eng: s.eng === true,
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
     boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
@@ -57,7 +57,7 @@ function berechne() {
   const achsen = p.unbekannt ? null : astro.achsen(zeitpunkt, p.lat, p.lon);
   const spitzen = achsen ? (klassisch ? astro.ganzzeichen(achsen) : astro.placidus(achsen)) : null;
   if (spitzen) planeten.forEach(x => { x.haus = astro.haus(x.lon, spitzen); });
-  return { p, planeten, achsen, spitzen, aspekte: astro.aspekte(planeten.filter(x => x.name !== 'Mondknoten')), system: klassisch ? 'Ganzzeichen' : spitzen?.system };
+  return { p, planeten, achsen, spitzen, aspekte: astro.aspekte(planeten.filter(x => x.name !== 'Mondknoten'), S.eng), system: klassisch ? 'Ganzzeichen' : spitzen?.system };
 }
 
 const stelle = (lon, minuten = true) => { const g = gradText(lon); return `${g.grad}°${minuten ? ' ' + String(g.min).padStart(2, '0') + '′' : ''}`; };
@@ -165,15 +165,41 @@ function analyseAnsicht(k) {
   const w = k.planeten.flatMap(x => A.wuerden(x.name, x.lon).map(art => ({ x, art })));
   html += '<h3>Würden</h3>' + (w.length ? w.map(({ x, art }) => `<p><b>${x.name} in ${ZEICHEN[zeichen(x.lon)]}: ${art}.</b> ${AT.WUERDE_INFO[art]}</p>`).join('') : '<p>Kein Planet steht in Domizil, Erhöhung, Exil oder Fall.</p>') + quelle('leoHaeuser');
 
+  const sonne = k.planeten.find(x => x.name === 'Sonne').lon;
+  const tag = k.achsen ? A.taghoroskop(sonne, k.achsen.asc) : true;
+  if (k.achsen) {
+    html += `<h3>${tag ? 'Taghoroskop' : 'Nachthoroskop'}</h3><p>${AT.SEKTE_TEXT[tag ? 0 : 1][l]}</p>`;
+    const mit = k.planeten.filter(x => A.sekte(x.name, x.lon, sonne, tag)).map(x => x.name), ohne = k.planeten.filter(x => A.sekte(x.name, x.lon, sonne, tag) === false).map(x => x.name);
+    html += `<p><b>Passt zur Geburtszeit:</b> ${mit.join(', ') || 'keiner'}</p><p><b>Passt weniger:</b> ${ohne.join(', ') || 'keiner'}</p>${quelle('wikiSekte')}`;
+    html += '<h3>Feine Würden</h3>' + (l ? `<p class="zart">${AT.FEIN_INFO}</p>` : '');
+    html += k.planeten.map(x => [x, A.feinwuerden(x.name, x.lon, tag)]).filter(x => x[1]).map(([x, f]) => `<p><b>${x.name}:</b> ${f.peregrin ? 'ohne Würde (peregrin)' : f.liste.join(', ')}${l ? ` <span class="zart">Grenze: ${f.grenze} · Gesicht: ${f.gesicht}</span>` : ''}</p>`).join('');
+    html += quelle('wikiWuerden') + (l ? quelle('augurine') + quelle('kerykeionTripl') : '');
+  }
+
+  html += '<h3>Zustand der Planeten</h3>';
+  const zu = k.planeten.filter(x => x.name !== 'Mondknoten').map(x => [x, A.zustand(x, sonne)]).filter(x => x[1].length);
+  html += zu.map(([x, z]) => `<p><b>${x.name}:</b> ${z.join(', ')}</p>`).join('') || '<p>Nichts Besonderes.</p>';
+  const da = new Set(zu.flatMap(x => x[1]));
+  html += Object.entries(AT.ZUSTAND_TEXT).filter(([n]) => da.has(n)).map(([n, t]) => `<p class="zart"><b>${n}:</b> ${t[l]}</p>`).join('');
+  html += quelle('skyscript') + quelle('obsidian') + (da.has('Rückläufig') ? quelle('nylonRetro') : '');
+
+  if (l) {
+    const neben = astro.nebenaspekte(k.planeten.filter(x => x.name !== 'Mondknoten'));
+    html += '<h3>Nebenaspekte</h3>' + (neben.length ? neben.map(a => `<p><b>${a.a.name} ${a.name} ${a.b.name}</b> <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></p>`).join('') : '<p>Keine.</p>');
+    if (neben.some(a => a.winkel === 45 || a.winkel === 135)) html += `<p>Halbquadrat und Anderthalbquadrat zählen zu den schwierigen Winkeln.</p>${quelle('sepharial')}`;
+  }
+
   const rez = A.rezeptionen(k.planeten);
   html += '<h3>Gegenseitige Rezeption</h3>' + (rez.length ? rez.map(([a, b]) => `<p><b>${a} und ${b}</b> stehen jeweils im Zeichen des anderen. Die Lebensbereiche ihrer Häuser unterstützen sich.</p>`).join('') : '<p>Keine.</p>') + quelle('zain');
 
   html += '<h3>Aspektfiguren</h3>';
   const fig = A.figuren(k.planeten);
   if (!fig.length) html += '<p>Keine Figur mit den zehn Planeten.</p>';
-  for (const f of fig) {
-    const t = AT.FIGUR_TEXT[f.art];
-    html += `<p><b>${f.art}${f.zeichen !== undefined ? ' in ' + ZEICHEN[f.zeichen] : ''}</b> <span class="zart">${f.planeten.join(', ')}${f.spitze ? ' · Spitze: ' + f.spitze : ''}</span></p>${t ? `<p>${t[l]}</p>${quelle('zain')}` : FEHLT}`;
+  const erklaert = new Set();
+  for (const f of [...fig].sort((a, b) => a.art.localeCompare(b.art))) {
+    const t = AT.FIGUR_TEXT[f.art], neu = !erklaert.has(f.art);
+    erklaert.add(f.art);
+    html += `<p><b>${f.art}${f.zeichen !== undefined ? ' in ' + ZEICHEN[f.zeichen] : ''}</b> <span class="zart">${f.planeten.join(', ')}${f.spitze ? ' · Spitze: ' + f.spitze : ''}</span></p>${!neu ? '' : t ? `<p>${t[l]}</p>${quelle(f.art === 'Yod' ? 'yod' : f.art === 'Stellium' ? 'stellium' : 'zain')}` : FEHLT}`;
   }
 
   if (l) html += '<h3>Herrscherketten</h3><p class="zart">Jeder Planet verweist auf den Herrscher seines Zeichens. Die Kette endet, wo sie sich wiederholt.</p>'
@@ -501,7 +527,7 @@ document.addEventListener('click', e => {
   else if (d.aktion === 'export') return exportieren();
   else if (d.aktion === 'zu') return dlg.close();
   else if (d.aktion === 'gross') return zeige(`<div class="zeile"><h2>Radix</h2>${zu}</div>${rad(K, S)}`);
-  else if (d.aktion === 'anzeige') return zeige(`<div class="zeile"><h2>Anzeige</h2>${zu}</div><label class="haken"><input type="checkbox" data-option="linien"${S.linien ? ' checked' : ''}> Aspektlinien</label><label class="haken"><input type="checkbox" data-option="grade"${S.grade ? ' checked' : ''}> Gradzahlen im Rad</label>`);
+  else if (d.aktion === 'anzeige') return zeige(`<div class="zeile"><h2>Anzeige</h2>${zu}</div><label class="haken"><input type="checkbox" data-option="linien"${S.linien ? ' checked' : ''}> Aspektlinien</label><label class="haken"><input type="checkbox" data-option="grade"${S.grade ? ' checked' : ''}> Gradzahlen im Rad</label><label class="haken"><input type="checkbox" data-option="eng"${S.eng ? ' checked' : ''}> Enge Orben: nur sehr genaue Aspekte</label>`);
   else return;
   sichern(); zeichnen();
 });

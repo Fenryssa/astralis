@@ -71,3 +71,49 @@ export function figuren(planeten) {
   }
   return out;
 }
+
+// Traditionelle Feinbewertung. Tabellen: Triplizität (Dorotheus), ägyptische Grenzen, Gesichter in chaldäischer Folge (Lilly).
+const TRIPL = [['Sonne', 'Jupiter', 'Saturn'], ['Venus', 'Mond', 'Mars'], ['Saturn', 'Merkur', 'Jupiter'], ['Venus', 'Mars', 'Mond']];
+const KURZ = { J: 'Jupiter', V: 'Venus', M: 'Merkur', A: 'Mars', S: 'Saturn' };
+export const GRENZEN = ['J6 V12 M20 A25 S30', 'V8 M14 J22 S27 A30', 'M6 J12 V17 A24 S30', 'A7 V13 M19 J26 S30', 'J6 V11 S18 M24 A30', 'M7 V17 J21 A28 S30',
+  'S6 M14 J21 V28 A30', 'A7 V11 M19 J24 S30', 'J12 V17 M21 S26 A30', 'M7 J14 V22 S26 A30', 'M7 V13 J20 A25 S30', 'V12 J16 M19 A28 S30']
+  .map(z => z.split(' ').map(x => [KURZ[x[0]], +x.slice(1)]));
+const CHALD = ['Mars', 'Sonne', 'Venus', 'Merkur', 'Mond', 'Saturn', 'Jupiter'];
+const imZ = lon => (((lon % 30) + 30) % 30);
+
+// Tag: Die Sonne steht über dem Horizont (Häuser 7 bis 12).
+export const taghoroskop = (sonne, asc) => ((((sonne - asc) % 360) + 360) % 360) >= 180;
+export const triplizitaet = (lon, tag) => { const t = TRIPL[zz(lon) % 4]; return { haupt: t[tag ? 0 : 1], neben: t[tag ? 1 : 0], mit: t[2] }; };
+export const grenze = lon => GRENZEN[zz(lon)].find(g => imZ(lon) < g[1])[0];
+export const gesicht = lon => CHALD[(zz(lon) * 3 + Math.floor(imZ(lon) / 10)) % 7];
+
+// Alle Würden eines klassischen Planeten; peregrin = ohne jede Würde
+export function feinwuerden(name, lon, tag) {
+  if (!EIGEN[name]) return null;
+  const hat = wuerden(name, lon), t = triplizitaet(lon, tag);
+  const liste = hat.filter(w => w === 'Domizil' || w === 'Erhöhung');
+  if ([t.haupt, t.neben, t.mit].includes(name)) liste.push('Triplizität');
+  if (grenze(lon) === name) liste.push('Grenze');
+  if (gesicht(lon) === name) liste.push('Gesicht');
+  return { liste, peregrin: !liste.length, grenze: grenze(lon), gesicht: gesicht(lon) };
+}
+
+// Sekte: passt der Planet zur Tages- oder Nachtgeburt? Merkur zählt zum Tag, wenn er vor der Sonne aufgeht.
+export function sekte(name, lon, sonne, tag) {
+  let t = { Sonne: true, Jupiter: true, Saturn: true, Mond: false, Venus: false, Mars: false }[name];
+  if (name === 'Merkur') t = abstandVor(lon, sonne);
+  return t === undefined ? null : t === tag;
+}
+const abstandVor = (lon, sonne) => (((sonne - lon) % 360) + 360) % 360 < 180;
+
+// Zustand: Nähe zur Sonne, Stellung im Häuserkreis, Rückläufigkeit
+export function zustand(p, sonne) {
+  const out = [];
+  if (p.name !== 'Sonne') {
+    const d = abstand(p.lon, sonne);
+    if (d <= 17 / 60) out.push('Cazimi'); else if (d <= 8.5) out.push('Verbrannt'); else if (d <= 17) out.push('Unter den Strahlen');
+  }
+  if (p.retro) out.push('Rückläufig');
+  if (p.haus) out.push(['Eckhaus', 'Folgehaus', 'Fallendes Haus'][(p.haus - 1) % 3]);
+  return out;
+}

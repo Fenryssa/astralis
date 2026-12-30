@@ -28,3 +28,17 @@ test('Aspektfiguren', () => {
   assert.deepEqual(arten([p('A', 0), p('B', 60), p('C', 210)]), ['Yod']);
   assert.deepEqual(arten([p('A', 31), p('B', 40), p('C', 55)]), ['Stellium']);
 });
+import * as AN from '../js/analyse.js';
+test('Sekte, Triplizität, Grenzen, Gesichter und Zustand', () => {
+  assert.equal(AN.taghoroskop(10, 100), true);   // Sonne über dem Horizont
+  assert.equal(AN.taghoroskop(150, 100), false);
+  assert.equal(AN.triplizitaet(5, true).haupt, 'Sonne');
+  assert.equal(AN.triplizitaet(35, false).haupt, 'Mond');
+  assert.equal(AN.grenze(0), 'Jupiter');
+  assert.equal(AN.grenze(29.9), 'Saturn');
+  assert.equal(AN.gesicht(0), 'Mars');
+  assert.equal(AN.gesicht(359), 'Mars');
+  for (const z of AN.GRENZEN) assert.equal(z.at(-1)[1], 30);
+  assert.ok(AN.feinwuerden('Mond', 5, true).peregrin);
+  assert.deepEqual(AN.zustand({ name: 'Merkur', lon: 12, retro: true, haus: 4 }, 10), ['Verbrannt', 'Rückläufig', 'Eckhaus']);
+});
