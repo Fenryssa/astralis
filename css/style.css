@@ -115,3 +115,15 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;
 .chips button[aria-pressed=false] { opacity: .65; }
 button.rang { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 10px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
 .ereignis { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
+
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; margin-top: 12px; }
+.kachel { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 6px; min-height: 120px; text-align: left; padding: 14px; border-radius: 18px; border: 1px solid rgba(195, 201, 214, .22); background: linear-gradient(160deg, rgba(36, 40, 74, .9), rgba(61, 22, 40, .7)); }
+.kachel b { font: 500 21px/1.2 AstralisSerif, serif; color: var(--hell); }
+.kachel span { font-size: 13px; opacity: .85; }
+.kachel.breit { grid-column: 1 / -1; min-height: 0; }
+.kacheln > p { grid-column: 1 / -1; }
+.mitte { text-align: center; }
+.mitte .knopf, .kachel + .knopf { display: inline-flex; gap: 8px; align-items: center; }
+.haken { display: flex; gap: 10px; align-items: center; margin: 0; min-height: 40px; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 78% 12%, #dfe4ee, transparent), radial-gradient(1.5px 1.5px at 64% 46%, #fff, transparent), radial-gradient(1px 1px at 30% 68%, #dfe4ee, transparent), radial-gradient(1.5px 1.5px at 90% 74%, #fff, transparent), radial-gradient(1px 1px at 46% 90%, #fff, transparent); animation: funkeln 7s ease-in-out infinite alternate; }
+@keyframes funkeln { from { opacity: .15; } to { opacity: .7; } }

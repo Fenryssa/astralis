@@ -17,6 +17,7 @@ const ICONS = {
   orbit: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="22 6"/><circle cx="18.5" cy="5.5" r="2"/>',
   pen: '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>',
   sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8M4 12h2M10 12h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>',
+  home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
   ask: '<circle cx="12" cy="12" r="8.5"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700v.500M12 17v.100"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.400-7.500 10-7.500 10z"/>',

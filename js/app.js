@@ -2,6 +2,7 @@ import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
 import { orteAnsicht, weltLaden, alleOrte } from './orteansicht.js';
 import { ZIELE, KOERPER } from './orte.js';
+import { startAnsicht, anpassen, EINFUEHRUNG, KACHELN, STANDARD } from './start.js';
 import { fragenAnsicht } from './fragenansicht.js';
 import { EREIGNISSE } from './wahl.js';
 import { paarAnsicht, ARTEN } from './paaransicht.js';
@@ -52,6 +53,8 @@ function laden() {
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' && s.richtung !== 'dunkel bordeaux gold' ? s.richtung : 'dunkel bordeaux silber',
     orte: (Array.isArray(s.orte) ? s.orte : []).filter(o => o && typeof o.name === 'string' && Number.isFinite(o.lat) && Number.isFinite(o.lon)).slice(0, 30),
     linienPlaneten: Array.isArray(s.linienPlaneten) ? s.linienPlaneten.filter(n => KOERPER.some(x => x[0] === n)) : ['Sonne', 'Mond', 'Venus', 'Jupiter'],
+    gesehen: s.gesehen === true,
+    kacheln: Array.isArray(s.kacheln) ? s.kacheln.filter(id => KACHELN.some(x => x[0] === id)) : [...STANDARD],
     frageOrt: typeof s.frageOrt === 'string' ? s.frageOrt : '',
     ereignisse: Object.fromEntries(Object.entries(s.ereignisse || {}).map(([id, l]) => [id, (Array.isArray(l) ? l : []).filter(e => e && EREIGNISSE[e.art] && /^\d{4}-\d{2}-\d{2}$/.test(e.datum))])),
     partner: typeof s.partner === 'string' ? s.partner : null, beziehung: ARTEN.some(x => x[0] === s.beziehung) ? s.beziehung : 'liebe',
@@ -59,7 +62,7 @@ function laden() {
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', fragen: 'frage', frage: null, anlassZeit: 'liebe', suche: null, termine: [], eingrenzen: null, ort: null, ziel: 'liebe', wzoom: 2, jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'start', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', paar: 'vergleich', fragen: 'frage', frage: null, anlassZeit: 'liebe', suche: null, termine: [], eingrenzen: null, ort: null, ziel: 'liebe', wzoom: 2, jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -94,8 +97,8 @@ const schalter = (art, werte, aktiv) => `<div class="schalter">${werte.map(([w, 
 const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function kopf() {
-  const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['orte', 'globe', 'Orte'], ['fragen', 'ask', 'Fragen'], ['stil', 'spark', 'Stil']];
-  return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#c3c9d6"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
+  const tabs = [['start', 'home', 'Start'], ['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['paare', 'heart', 'Paare'], ['orte', 'globe', 'Orte'], ['fragen', 'ask', 'Fragen'], ['stil', 'spark', 'Stil']];
+  return `<header><div class="marke"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.500" fill="none" stroke="#c3c9d6"/><text x="19" y="27.500" text-anchor="middle" font-family="AstralisSerif,serif" font-size="27" fill="#dfe4ee">A</text></svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
 }
@@ -431,6 +434,16 @@ function fragenAktion(aktion) {
 }
 const FRAGEN_AKTIONEN = ['fragen', 'zeiten-suchen', 'termin-dazu', 'termine-leeren', 'ereignis-dazu', 'eingrenzen'];
 
+const startSeite = k => `${titel(k, 'Heute')}${startAnsicht(k, S, icon)}`;
+const startDialog = () => zeige(`<div class="zeile"><h2>Startseite</h2>${zu}</div><p class="zart">Wähle, was du sehen willst, und schiebe Wichtiges nach oben.</p>${anpassen(S)}`);
+function kachelOeffnen(id) {
+  ansicht.tab = KACHELN.find(x => x[0] === id)[2];
+  if (id === 'portrait') ansicht.deutung = 'portrait';
+  if (id === 'heute' || id === 'jahr' || id === 'kalender') ansicht.zeit = id;
+  if (id === 'mond') { ansicht.zeit = 'kalender'; ansicht.kalfilter = 'mond'; }
+  scrollTo(0, 0);
+}
+
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
   if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
@@ -515,7 +528,7 @@ function filtern() {
 }
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, orte: orteSeite, fragen: fragenSeite, stil: stilAnsicht };
+  const ansichten = { start: startSeite, chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, paare: paarSeite, orte: orteSeite, fragen: fragenSeite, stil: stilAnsicht };
   if (ansicht.tab === 'orte') weltLaden().then(() => { const w = document.getElementById('welt')?.firstElementChild; if (w && !w.getAttribute('d')) zeichnen(); }).catch(() => {});
   const links = document.querySelector('.kartenrahmen')?.scrollLeft;
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
@@ -638,6 +651,10 @@ document.addEventListener('click', e => {
   else if (d.gemerkt) return waehleOrt(S.orte[+d.gemerkt]);
   else if (d.stadt) { waehleOrt(alleOrte(S)[+d.stadt]); return document.querySelector('.kartenrahmen').scrollIntoView(); }
   else if (d.fragen) ansicht.fragen = d.fragen;
+  else if (d.kachel) kachelOeffnen(d.kachel);
+  else if (d.aktion === 'startseite') return startDialog();
+  else if (d.hoch) { const i = S.kacheln.indexOf(d.hoch); if (i > 0) [S.kacheln[i - 1], S.kacheln[i]] = [S.kacheln[i], S.kacheln[i - 1]]; sichern(); zeichnen(); return startDialog(); }
+  else if (d.aktion === 'los') { S.gesehen = true; dlg.close(); }
   else if (FRAGEN_AKTIONEN.includes(d.aktion)) return fragenAktion(d.aktion);
   else if (d.ereignisweg) { S.ereignisse[profil().id].splice(+d.ereignisweg, 1); }
   else if (d.aktion === 'ort-merken') return ortMerken();
@@ -683,6 +700,11 @@ document.addEventListener('change', e => {
     S.boards[S.anlass] = url; sichern(); zeichnen();
   }
   else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.dataset.kachelwahl) {
+    const id = t.dataset.kachelwahl;
+    S.kacheln = t.checked ? [...S.kacheln, id] : S.kacheln.filter(x => x !== id);
+    sichern(); zeichnen(); startDialog();
+  }
   else if (t.id === 'frageort') { S.frageOrt = t.value; sichern(); }
   else if (t.id === 'anlasszeit') { ansicht.anlassZeit = t.value; zeichnen(); }
   else if (t.id === 'partner') { S.partner = t.value; sichern(); zeichnen(); }
@@ -700,5 +722,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.getElementById('himmel').innerHTML = Array.from({ length: 150 }, (_, i) =>
   `<i style="left:${(i * 137.508 * 1.7 + 25) % 100}%;top:${(i * i * 31.31 + i * 97) % 100}%;width:${i % 9 ? 1 : 2}px;height:${i % 9 ? 1 : 2}px;opacity:${0.15 + (i % 6) / 10}"></i>`).join('');
 zeichnen();
+if (!S.gesehen) {
+  zeige(`${EINFUEHRUNG}<p><button class="knopf wein" data-aktion="los">Los geht’s</button></p>`);
+  dlg.addEventListener('close', () => { S.gesehen = true; sichern(); }, { once: true });
+}
 fetch('data/asteroiden.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { setzeTabelle(b); zeichnen(); } }).catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
