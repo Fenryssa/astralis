@@ -92,3 +92,13 @@ dialog p.zeile .knopf{font-size:13px;width:100%}
 /* Vier gleich breite Reiter, Symbol über dem Namen */
 nav{display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 0;font-size:12px}
+
+.termin { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(195, 201, 214, .12); }
+.termin.jetzt { color: #fff; font-weight: 700; }
+.termin.vorbei { opacity: .7; }
+.monat { margin-top: 18px; }
+.strahl { display: grid; gap: 4px; padding: 10px 0; }
+.bahn { position: relative; height: 12px; border-radius: 6px; background: rgba(195, 201, 214, .12); }
+.bahn i { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #b0405a; border: 1px solid #e6ebf5; }
+.bahn u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e6ebf5; }
+.strahl-achse { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 12px; opacity: .7; }

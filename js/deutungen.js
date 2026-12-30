@@ -17,6 +17,12 @@ export const QUELLEN = {
   nylonRetro: { text: 'Trend: Nylon, Retrograde planets in your natal chart', url: 'https://nylon.com/life/retrograde-planets-natal-chart-explained' },
   yod: { text: 'Trend: Astrostyle, Yod', url: 'https://astrostyle.com/astrology/yod-in-astrology' },
   stellium: { text: 'Trend: Astrostyle, Stellium', url: 'https://astrostyle.com/astrology/stellium/' },
+  profektion: { text: 'Moderne Web-Quelle: Kerykeion, Einführung in Profektionen', url: 'https://kerykeion.net/content/learn-astrology/profections-introduction' },
+  firdaria: { text: 'Moderne Web-Quelle: Augurine, Firdaria', url: 'https://www.augurine.com/learn/firdaria' },
+  releasing: { text: 'Moderne Web-Quelle: Augurine, Zodiacal Releasing', url: 'https://www.augurine.com/tools/zodiacal-releasing' },
+  releasing2: { text: 'Moderne Web-Quelle: Kerykeion, Einführung ins Zodiacal Releasing', url: 'https://kerykeion.net/content/learn-astrology/predictive-zodiacal-releasing-introduction' },
+  progression: { text: 'Moderne Web-Quelle: Wikipedia (englisch), Astrological progression', url: 'https://en.wikipedia.org/wiki/Astrological_progression' },
+  returns: { text: 'Moderne Web-Quelle: Astrodienst, Artikel zu Returns', url: 'https://www.astro.com/cgi/xa.cgi/astrologia/aa_article250915_e.htm' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

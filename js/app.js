@@ -1,5 +1,6 @@
 import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
+import { zeitAnsicht } from './zeitansicht.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
 import { QUELLEN, IM_ZEICHEN, TRANSITE, aspektText } from './deutungen.js';
@@ -48,7 +49,7 @@ function laden() {
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', filter: '', planet: 'Sonne', deutung: 'portrait', zeit: 'heute', jahr: new Date().getFullYear(), kalfilter: 'transite', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -360,6 +361,20 @@ function deutungAnsicht(k) {
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
+const ZEITREITER = [['heute', 'Heute'], ['kalender', 'Kalender'], ['jahr', 'Jahr'], ['phasen', 'Lebensphasen']];
+const zeitReiter = () => `<div class="reiter" role="tablist">${ZEITREITER.map(([id, t]) => `<button role="tab" data-zeit="${id}" aria-selected="${ansicht.zeit === id}">${t}</button>`).join('')}</div>`;
+const tagFeld = () => `<label for="tag">Datum</label><input id="tag" type="date" value="${ansicht.tag}" min="1800-01-01" max="2200-12-31">`;
+
+// Tageshoroskop: Wo der Mond heute durch dein Geburtsbild läuft
+function heuteKurz(k, jetzt) {
+  const mond = jetzt[1], h = k.spitzen && astro.haus(mond.lon, k.spitzen);
+  return `<h2 style="margin-top:18px">Dein Tag in Kürze</h2><p>Der Mond steht in <b>${ZEICHEN[zeichen(mond.lon)]}</b>${h ? ` und läuft durch dein ${h}. Haus. Im Vordergrund: ${T.HAUS[h - 1]}.` : '.'}</p>${h ? quelle('sepharial') : ''}`;
+}
+
+function transitSeite(k) {
+  return `${titel(k, 'Transite')}<section class="panel">${zeitReiter()}${ansicht.zeit === 'heute' ? transitAnsicht(k) : (ansicht.zeit === 'kalender' ? '' : tagFeld()) + zeitAnsicht(k, S, ansicht, quelle)}</section>`;
+}
+
 function transitAnsicht(k) {
   const jetzt = astro.positionen(astro.zuUTC(ansicht.tag, '12:00', k.p.tz)).slice(0, S.schule === 'klassisch' ? 7 : 10);
   if (S.siderisch) jetzt.forEach(x => { x.lon = mod(x.lon - astro.ayanamsa(k.zeitpunkt)); });
@@ -373,8 +388,7 @@ function transitAnsicht(k) {
   // Alan Leo beschreibt, was Mars, Jupiter, Saturn und Uranus beim Durchlaufen der Häuser anstoßen
   const haeuser = jetzt.filter(t => TRANSIT_HAUS[t.name]).map(t => ({ name: t.name, haus: k.spitzen && astro.haus(t.lon, k.spitzen) })).filter(t => t.haus);
   const imHaus = haeuser.length ? '<h2 style="margin-top:18px">Langsame Planeten in deinen Häusern</h2>' + haeuser.map(t => `<h3>${t.name} im ${t.haus}. Haus</h3><p>${TRANSIT_HAUS[t.name][t.haus - 1]}</p>`).join('') + quelle('leoTransit') : '';
-  return `${titel(k, 'Transite')}<section class="panel"><label for="tag" style="margin-top:0">Datum (12:00 Uhr Ortszeit)</label><input id="tag" type="date" value="${ansicht.tag}" min="1800-01-01" max="2200-12-31">
-  ${imHaus}<h2 style="margin-top:18px">Enge Transite</h2>${treffer.map(a => {
+  return `${tagFeld()}${heuteKurz(k, jetzt)}${imHaus}<h2 style="margin-top:18px">Enge Transite</h2>${treffer.map(a => {
     // Sepharial beschreibt die Konjunktion, Alan Leo Übergänge über Sonne und Mond
     let text = a.winkel === 0 ? TRANSITE[`${a.t.name}-${a.n.name}`] : '', q = 'sepharial';
     const licht = (a.n.name === 'Sonne' || a.n.name === 'Mond') && (a.t.name === 'Saturn' ? [0, 90, 180].includes(a.winkel) : a.winkel === 0);
@@ -382,7 +396,7 @@ function transitAnsicht(k) {
     let inhalt = text ? `<p>Laut Quelle: ${text}</p>${quelle(q)}` : '<p class="zart">Noch ohne Quelle.</p>';
     if (!text && TRANSIT_BRINGT[a.t.name]) inhalt = `<p>${a.t.name} bringt ${TRANSIT_BRINGT[a.t.name]}.${a.n.haus ? ` Spürbar vor allem hier: ${T.HAUS[a.n.haus - 1]}.` : ''}</p>${quelle('zain')}`;
     return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${inhalt}`;
-  }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
+  }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}`;
 }
 
 // Pinterests offizielles Board-Widget. Das Skript wird erst geladen, wenn ein Board hinterlegt ist.
@@ -445,7 +459,7 @@ function filtern() {
 }
 function zeichnen() {
   K = berechne();
-  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitAnsicht, stil: stilAnsicht };
+  const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitSeite, stil: stilAnsicht };
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
   filtern();
   pinsBauen();
@@ -547,6 +561,8 @@ document.addEventListener('click', e => {
   else if (d.schule) S.schule = d.schule;
   else if (d.planet) { ansicht.planet = d.planet; ansicht.tab = 'deutung'; ansicht.deutung = 'planeten'; scrollTo(0, 0); }
   else if (d.deutung) ansicht.deutung = d.deutung;
+  else if (d.zeit) ansicht.zeit = d.zeit;
+  else if (d.jahr) ansicht.jahr = Math.min(2100, Math.max(1900, ansicht.jahr + +d.jahr));
   else if (d.haus) {
     ansicht.tab = 'deutung'; ansicht.deutung = 'haeuser'; ansicht.offen.add(+d.haus); sichern(); zeichnen();
     return document.querySelector(`[data-karte="${d.haus}"]`).scrollIntoView();
@@ -585,6 +601,7 @@ document.addEventListener('change', e => {
     S.boards[S.anlass] = url; sichern(); zeichnen();
   }
   else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  else if (t.id === 'kalfilter') { ansicht.kalfilter = t.value; zeichnen(); }
   else if (t.id === 'haeuserwahl') { S.haeuser = t.value; sichern(); zeichnen(); }
   else if (t.dataset.punkt) { S.punkte = ZUSATZ.map(z => z[0]).filter(id => id === t.dataset.punkt ? t.checked : S.punkte.includes(id)); sichern(); zeichnen(); }
   else if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
