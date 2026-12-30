@@ -27,3 +27,11 @@ export const BOARDS = {
 };
 
 export const pinSuche = text => 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(text.trim().replace(/\s+/g, ' '));
+
+// Aus einem Board-Link (oder "name/board") die offizielle Adresse machen; sonst ''.
+export function boardUrl(eingabe) {
+  const t = String(eingabe || '').trim();
+  const m = t.match(/^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?pinterest\.(?:com|de|at|ch)\/([\w.-]+)\/([^/?#\s]+)/i) || t.match(/^([\w-]+)\/([^/?#\s:]+)\/?$/);
+  if (!m || ['pin', 'search', 'ideas'].includes(m[1].toLowerCase())) return '';
+  return `https://www.pinterest.com/${m[1]}/${encodeURI(m[2]).replace(/%25/g, '%')}/`;
+}

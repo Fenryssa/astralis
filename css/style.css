@@ -67,3 +67,4 @@ details[open]{padding-bottom:14px}
 .suchknoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .suchknoepfe a{text-decoration:none;text-align:center;font-size:13px}
 nav button{font-size:13px;padding:0 2px}
+.pinboard{margin-top:12px;display:flex;justify-content:center;background:#fff;border-radius:14px;overflow:hidden;color:#222}.pinboard a{color:#6d2239}

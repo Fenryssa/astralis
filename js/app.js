@@ -1,4 +1,4 @@
-import { STIL, BOARDS, pinSuche } from './stil.js';
+import { STIL, BOARDS, pinSuche, boardUrl } from './stil.js';
 import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
@@ -40,6 +40,7 @@ function laden() {
     stufe: s.stufe === 'experte' ? 'experte' : 'basis', schule: s.schule === 'klassisch' ? 'klassisch' : 'modern',
     linien: s.linien !== false, grade: s.grade !== false,
     anlass: s.anlass === 'anlass' ? 'anlass' : 'alltag', richtung: typeof s.richtung === 'string' ? s.richtung : 'dunkel bordeaux gold',
+    boards: { alltag: boardUrl(s.boards?.alltag), anlass: boardUrl(s.boards?.anlass) },
   };
 }
 const S = laden();
@@ -242,6 +243,29 @@ function transitAnsicht(k) {
   }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 
+// Pinterests offizielles Board-Widget. Das Skript wird erst geladen, wenn ein Board hinterlegt ist.
+function pinsBauen() {
+  if (!document.querySelector('[data-pin-do]')) return;
+  if (window.astralisPins) return window.astralisPins();
+  if (document.getElementById('pinit')) return;
+  const s = document.createElement('script');
+  s.id = 'pinit'; s.async = true; s.src = 'https://assets.pinterest.com/js/pinit.js'; s.dataset.pinBuild = 'astralisPins';
+  s.onerror = () => s.remove();
+  document.body.append(s);
+}
+
+function pinBoard() {
+  const url = S.boards[S.anlass], name = S.anlass === 'anlass' ? 'Besonderer Anlass' : 'Alltag';
+  const breite = Math.min(innerWidth, 520) - 54;
+  const feld = `<label for="board">Link zu deinem öffentlichen Board „${name}“</label><input id="board" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="pinterest.com/dein-name/board-name" value="${esc(url)}">
+  <p id="board-fehler" class="fehler" role="alert"></p>
+  <p class="zart">Kurze pin.it-Links gehen nicht. Öffne dein Board in Safari und kopiere die lange Adresse, oder tippe „dein-name/board-name“. Der Link bleibt auf diesem Gerät. Zum Anzeigen ruft die App Pinterest auf.</p>`;
+  if (!url) return `<details data-pinfeld><summary><b>Dein Pinterest-Board einbinden</b></summary>${feld}</details>`;
+  return `<h2 style="margin-top:18px">Dein Pinterest-Board</h2>
+  <div class="pinboard"><a data-pin-do="embedBoard" data-pin-board-width="${breite}" data-pin-scale-width="${Math.floor(breite / 3) - 12}" data-pin-scale-height="520" href="${esc(url)}">Board auf Pinterest öffnen</a></div>
+  <details><summary><b>Board-Link ändern</b></summary>${feld}<p class="zart">Feld leeren entfernt das Board.</p></details>`;
+}
+
 function stilAnsicht(k) {
   const venus = k.planeten.find(p => p.name === 'Venus');
   const stellen = [['Venus', zeichen(venus.lon)]];
@@ -262,6 +286,7 @@ function stilAnsicht(k) {
   return `${titel(k, 'Stil')}<section class="panel">
   ${schalter('anlass', [['alltag', 'Alltag'], ['anlass', 'Besonderer Anlass']], S.anlass)}
   <label for="richtung">Deine Richtung (kommt in die Pinterest-Suche)</label><input id="richtung" type="text" value="${esc(S.richtung)}">
+  ${pinBoard()}
   <h2 style="margin-top:18px">Dein Moodboard: Mondnacht</h2>${raster(BOARDS[S.anlass])}${karten}
   <p class="zart" style="margin-top:18px">Die Bilder sind KI-erzeugt und zeigen Stimmungen, keine Produkte. Die Quelle beschreibt Zeichen allgemein; die Anwendung auf Venus und Aszendent ist unsere Entscheidung.${lang ? '' : ' Mehr Details: oben auf Experte tippen.'} Astrologie ist keine Wissenschaft.</p></section>`;
 }
@@ -271,6 +296,7 @@ function zeichnen() {
   K = berechne();
   const ansichten = { chart: chartAnsicht, deutung: deutungAnsicht, transite: transitAnsicht, stil: stilAnsicht };
   document.getElementById('app').innerHTML = kopf() + ansichten[ansicht.tab](K);
+  pinsBauen();
 }
 
 // ---------- Dialoge ----------
@@ -385,7 +411,12 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
+  if (t.id === 'board') {
+    const url = boardUrl(t.value);
+    if (t.value.trim() && !url) return void (document.getElementById('board-fehler').textContent = 'Das ist kein Board-Link. Er sieht so aus: pinterest.com/dein-name/board-name');
+    S.boards[S.anlass] = url; sichern(); zeichnen();
+  }
+  else if (t.id === 'richtung') { S.richtung = t.value.slice(0, 80); sichern(); zeichnen(); }
   else if (t.id === 'wahl') { ansicht.planet = t.value; zeichnen(); }
   else if (t.id === 'tag' && t.value) { ansicht.tag = t.value; zeichnen(); }
   else if (t.id === 'import' && t.files[0]) importieren(t.files[0]);
