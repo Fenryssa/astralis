@@ -14,6 +14,8 @@ import { langAspekt } from './lang4.js';
 import * as H from './haeuser.js';
 import * as A from './analyse.js';
 import { ZUSATZ, zusatzpunkte, setzeTabelle } from './punkte.js';
+import { BRINGT as ROLLE } from './paaransicht.js';
+import * as PT from './punkttexte.js';
 import * as AT from './analysetexte.js';
 import * as P from './portrait.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
@@ -240,6 +242,10 @@ function analyseAnsicht(k) {
   if (l) html += '<h3>Herrscherketten</h3><p class="zart">Jeder Planet verweist auf den Herrscher seines Zeichens. Die Kette endet, wo sie sich wiederholt.</p>'
     + k.planeten.filter(x => x.name !== 'Mondknoten').map(x => { const c = A.kette(x.name, k.planeten); return `<p>${c.weg.join(' → ')}${c.zurueck === c.weg.at(-1) ? ' <span class="zart">(eigenes Zeichen)</span>' : ` → ${c.zurueck}`}</p>`; }).join('');
 
+  // Fixsterne: nur sehr enge Kontakte (höchstens 1°) zu Planeten, Aszendent und MC
+  const sterne = PT.sternKontakte([...k.planeten.filter(x => x.name !== 'Mondknoten'), ...(k.achsen ? [{ name: 'Aszendent', lon: k.achsen.asc }, { name: 'MC', lon: k.achsen.mc }] : [])], k.zeitpunkt.getUTCFullYear(), S.siderisch ? astro.ayanamsa(k.zeitpunkt) : 0);
+  html += '<h3>Fixsterne</h3>' + (sterne.length ? sterne.map(x => `<p><b>${x.punkt} bei ${x.stern}</b> <span class="zart">${x.orb.toFixed(1).replace('.', ',')}°</span></p><p>${x.text}</p>`).join('') + quelle('sterne') : `<p>Kein heller Stern steht näher als 1° an einem deiner Planeten.</p>`) + quelle('sterne2');
+
   return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
   <p class="zart">${l ? 'Ausführlich.' : 'Kurz erklärt. Mehr mit Experte oben.'}${S.schule === 'klassisch' ? ' Klassisch: nur die sieben alten Planeten.' : ''}</p>${html}
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Astrologie ist keine Wissenschaft.</p></section>`;
@@ -337,12 +343,33 @@ async function teilen() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// Für Paare ohne eigenen Buchtext: aus den Aufgaben beider Planeten zusammengesetzt
+function aspektErsatz(a, b, art) {
+  if (!ROLLE[a] || !ROLLE[b]) return '<p class="zart">Noch ohne Quelle.</p>';
+  const ton = art === 'spannung' ? 'Das reibt sich und will bewusst verbunden werden.' : art === 'fluss' ? 'Beides unterstützt sich leicht.' : 'Beides verschmilzt und wirkt zusammen.';
+  return `<p>Hier treffen ${ROLLE[a]} und ${ROLLE[b]} aufeinander. ${ton}</p>${quelle('overlays')}`;
+}
+
+function punktAnsicht(k, x, namen) {
+  const z = zeichen(x.lon), teile = [];
+  const tabelle = { chiron: [PT.CHIRON_ZEICHEN, 'chiron'], lilith: [PT.LILITH_ZEICHEN, 'lilith'] }[x.id];
+  if (tabelle) teile.push(`<h3>Im Zeichen</h3><p>${tabelle[0][z]}</p>${quelle(tabelle[1])}`);
+  if (x.id === 'chiron' && x.haus) teile.push(`<h3>Im ${x.haus}. Haus</h3><p>${PT.CHIRON_HAUS[x.haus - 1]}</p>${quelle('chironHaus')}`);
+  const kurz = PT.PUNKT_TEXT[x.id];
+  if (kurz) teile.push(`<h3>Worum es geht</h3><p>${kurz[0]}</p>${quelle(kurz[1])}${x.haus ? `<h3>Im ${x.haus}. Haus</h3><p>Das zeigt sich vor allem hier: ${T.HAUS[x.haus - 1]}.</p>${quelle('sepharial')}` : ''}`);
+  return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
+  <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
+  <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p>${teile.join('')}</section>`;
+}
+
 function deutungAnsicht(k) {
   if (ansicht.deutung === 'portrait') return portraitAnsicht(k);
   if (ansicht.deutung === 'analyse') return analyseAnsicht(k);
   if (ansicht.deutung === 'haeuser') return haeuserAnsicht(k);
   const namen = k.planeten.map(x => x.name).concat(k.achsen ? ['Aszendent'] : []);
-  if (!namen.includes(ansicht.planet)) ansicht.planet = 'Sonne';
+  const extra = k.punkte.map(p => p.name);
+  if (![...namen, ...extra].includes(ansicht.planet)) ansicht.planet = 'Sonne';
+  if (extra.includes(ansicht.planet)) return punktAnsicht(k, k.punkte.find(p => p.name === ansicht.planet), [...namen, ...extra]);
   const istAsz = ansicht.planet === 'Aszendent';
   const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
   const z = zeichen(x.lon);
@@ -351,7 +378,8 @@ function deutungAnsicht(k) {
   // Sonne und Mond nach Alan Leo, alle anderen nach Heindel. Pluto kennt keines der Bücher.
   const imZeichen = (lang && (LANG[x.name] || LANG_ZEICHEN[x.name] || LANG_ZEICHEN2[x.name]) || IM_ZEICHEN[x.name] || ZEICHEN_H[x.name])?.[z];
   const q = x.name === 'Sonne' ? 'leoSonne' : x.name === 'Mond' ? 'leoMond' : 'heindel';
-  let html = `<h3>Im Zeichen</h3>${imZeichen ? `${absaetze(imZeichen)}${quelle(q)}` : FEHLT}`;
+  const neu = x.name === 'Pluto' ? [PT.PLUTO_ZEICHEN[z], 'pluto'] : x.name === 'Mondknoten' ? [PT.KNOTEN_ZEICHEN[z], 'knoten'] : null;
+  let html = `<h3>Im Zeichen</h3>${neu?.[0] ? absaetze(neu[0]) + quelle(neu[1]) : imZeichen ? `${absaetze(imZeichen)}${quelle(q)}` : FEHLT}`;
   if (x.haus) {
     const [text, hq] = x.name === 'Pluto' ? [PLUTO_HAUS, 'zain'] : x.name === 'Mondknoten' ? [KNOTEN_HAUS[x.haus - 1], 'sibly'] : [(lang && (LANG_HAUS[x.name] || LANG_HAUS2[x.name]) || HAUS_H[x.name])?.[x.haus - 1], 'heindel'];
     html += `<h3>Im ${x.haus}. Haus</h3><p class="zart">Bereich des Hauses nach Sepharial: ${T.HAUS[x.haus - 1]}.</p>` + (text ? `${absaetze(text)}${quelle(hq)}` : FEHLT);
@@ -364,12 +392,12 @@ function deutungAnsicht(k) {
   const aq = new Set();
   if (nah.length) html += '<h3>Aspekte</h3>' + nah.map(a => {
     const o = a.a.name === x.name ? a.b : a.a, langText = lang ? langAspekt(x.name, o.name, a.art) : '', text = langText || aspektText(x.name, o.name, a.art);
-    const block = `<p><b>${a.name} ${o.name}</b>${lang ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}</p>${text ? absaetze(text) : '<p class="zart">Noch ohne Quelle.</p>'}`;
+    const block = `<p><b>${a.name} ${o.name}</b>${lang ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}</p>${text ? absaetze(text) : aspektErsatz(x.name, o.name, a.art)}`;
     if (text) aq.add(langText ? 'heindel' : 'sepharial');
     return block;
   }).join('') + [...aq].map(quelle).join('');
   return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}
-  <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
+  <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${[...namen, ...extra].map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
   <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p><p class="zart">${lang ? 'Ausführliche Erklärung. Kurz und leicht: oben auf Basis tippen.' : 'Kurze Erklärung. Ausführlich: oben auf Experte tippen.'}</p>${html}
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
 }
@@ -678,7 +706,12 @@ document.addEventListener('click', e => {
   else if (d.aktion === 'suche') return ortSuche();
   else if (d.aktion === 'export') return exportieren();
   else if (d.aktion === 'zu') return dlg.close();
-  else if (d.aktion === 'gross') return zeige(`<div class="zeile"><h2>Radix</h2>${zu}</div><div class="zeile"><button class="knopf" data-zoom="-1" aria-label="Kleiner">−</button><span class="zart">Planet antippen für die Deutung</span><button class="knopf" data-zoom="1" aria-label="Größer">+</button></div><div class="radflaeche" style="--zoom:1">${rad(K, S)}</div>`);
+  else if (d.aktion === 'gross') return zeige(`<div class="zeile"><h2>Radix</h2>${zu}</div><div class="zeile"><button class="knopf" data-zoom="-1" aria-label="Kleiner">−</button><span class="zart">Planet antippen für die Deutung</span><button class="knopf" data-zoom="1" aria-label="Größer">+</button></div><div class="radflaeche" style="--zoom:1">${rad(K, S)}</div><div class="zeile"><button class="knopf" data-dreh="-30" aria-label="Nach links drehen">⟲</button><span class="zart">Drehen</span><button class="knopf" data-dreh="30" aria-label="Nach rechts drehen">⟳</button></div>`);
+  else if (d.dreh) {
+    const f = document.querySelector('.radflaeche');
+    f.dataset.winkel = (+f.dataset.winkel || 0) + +d.dreh;
+    return void (f.innerHTML = rad(K, { ...S, dreh: +f.dataset.winkel }));
+  }
   else if (d.zoom) {
     const f = document.querySelector('.radflaeche');
     return void f.style.setProperty('--zoom', Math.min(3, Math.max(1, +f.style.getPropertyValue('--zoom') + 0.5 * d.zoom)));

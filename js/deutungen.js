@@ -34,6 +34,16 @@ export const QUELLEN = {
   wahl: { text: 'Moderne Web-Quelle: Kerykeion, Electional Principles', url: 'https://kerykeion.net/content/learn-astrology/branches-electional-principles' },
   rekt: { text: 'Moderne Web-Quelle: Kerykeion, Rectification mit Solar Arc', url: 'https://kerykeion.net/content/learn-astrology/rectification-solar-arc-method' },
   rekt2: { text: 'Moderne Web-Quelle: Kerykeion, Rectification mit Transiten', url: 'https://kerykeion.net/content/learn-astrology/rectification-transit-method' },
+  chiron: { text: 'Moderne Web-Quelle: Cafe Astrology, Chiron in the Signs', url: 'https://cafeastrology.com/articles/chironinthesigns.html' },
+  chironHaus: { text: 'Moderne Web-Quelle: Cafe Astrology, Chiron in the Houses', url: 'https://cafeastrology.com/articles/chironinhouses.html' },
+  lilith: { text: 'Moderne Web-Quelle: Cafe Astrology, Black Moon Lilith', url: 'https://cafeastrology.com/black-moon-lilith-signs-houses.html' },
+  knoten: { text: 'Moderne Web-Quelle: My Zodiac AI, North Node', url: 'https://my-zodiac-ai.com/blog/north-node-meaning-complete-guide' },
+  pluto: { text: 'Trend: YourTango, Pluto in den Zeichen', url: 'https://www.yourtango.com/2019328818/zodiac-dates-planet-pluto-each-astrology-sign' },
+  punkte: { text: 'Kepler College, Brief Introduction to Other Points', url: 'https://library.keplercollege.org/wp-content/uploads/2022/01/Brief-Introduction-to-Other-Points.pdf' },
+  asteroiden: { text: 'Trend: YourTango, Asteroids in Astrology', url: 'https://yourtango.com/zodiac/asteroids-astrology' },
+  vertex: { text: 'Moderne Web-Quelle: Cafe Astrology, Vertex', url: 'https://cafeastrology.com/vertex.html' },
+  sterne: { text: 'Moderne Web-Quelle: Kerykeion, Einführung in die Fixsterne', url: 'https://kerykeion.net/content/learn-astrology/fixed-stars-introduction' },
+  sterne2: { text: 'Moderne Web-Quelle: Kerykeion, Fixsterne in der Praxis', url: 'https://kerykeion.net/content/learn-astrology/fixed-stars-practical' },
   sepharial: { text: 'Sepharial, Astrology: How to Make and Read Your Own Horoscope', url: 'https://www.gutenberg.org/ebooks/46963' },
 };
 

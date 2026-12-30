@@ -13,7 +13,7 @@ const WICHTIG = {
   beruf: { punkte: ['Sonne', 'Merkur', 'Mars', 'Jupiter', 'Saturn', 'MC'], haeuser: [2, 6, 10] },
 };
 // Was ein Planet in eine Verbindung bringt (nach Augurine und Kerykeion)
-const BRINGT = { Sonne: 'das Selbstbild', Mond: 'die Gefühle', Merkur: 'das Reden und Denken', Venus: 'Zuneigung und Genuss', Mars: 'Antrieb und Reibung', Jupiter: 'Wachstum und Großzügigkeit', Saturn: 'Ernst und Grenzen', Uranus: 'Überraschung und Unruhe', Neptun: 'Träume und Verklärung', Pluto: 'Intensität und Wandel', Aszendent: 'das Auftreten', MC: 'Beruf und öffentliche Rolle' };
+export const BRINGT = { Sonne: 'das Selbstbild', Mond: 'die Gefühle', Merkur: 'das Reden und Denken', Venus: 'Zuneigung und Genuss', Mars: 'Antrieb und Reibung', Jupiter: 'Wachstum und Großzügigkeit', Saturn: 'Ernst und Grenzen', Uranus: 'Überraschung und Unruhe', Neptun: 'Träume und Verklärung', Pluto: 'Intensität und Wandel', Aszendent: 'das Auftreten', MC: 'Beruf und öffentliche Rolle' };
 const PAARTEXT = {
   'Mond-Sonne': 'Hier geht es darum, ob sich das Zusammensein richtig anfühlt und ihr euch gesehen fühlt.',
   'Mars-Venus': 'Das steht für Anziehung und körperliche Chemie.',

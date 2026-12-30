@@ -27,7 +27,7 @@ export const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="
 
 export function rad(k, opt) {
   const s = 362, c = s / 2, R = c - 18;
-  const basis = k.achsen ? k.achsen.asc : 0;
+  const basis = (k.achsen ? k.achsen.asc : 0) - (opt.dreh || 0);
   const pt = (l, r) => { const a = (180 + l - basis) * Math.PI / 180; return [c + r * Math.cos(a), c - r * Math.sin(a)]; };
   let h = `<svg class="rad" viewBox="0 0 ${s} ${s}" role="img" aria-label="Horoskoprad" style="overflow:visible"><defs><radialGradient id="grund"><stop offset="0" stop-color="#2a1630"/><stop offset=".55" stop-color="#111630"/><stop offset="1" stop-color="#0b0f22"/></radialGradient></defs>`;
   const kreis = (r, w, o, fill = 'none', col = GOLD) => { h += `<circle cx="${c}" cy="${c}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${w}" stroke-opacity="${o}"/>`; };
