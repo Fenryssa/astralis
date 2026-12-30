@@ -7,6 +7,7 @@ import { langAspekt } from './lang4.js';
 import * as H from './haeuser.js';
 import * as A from './analyse.js';
 import * as AT from './analysetexte.js';
+import * as P from './portrait.js';
 import { ZEICHEN_H, HAUS_H } from './heindel.js';
 import { TRANSIT_HAUS, TRANSIT_LICHT } from './leo.js';
 import { PLUTO_HAUS, KNOTEN_HAUS, TRANSIT_BRINGT } from './rest.js';
@@ -44,7 +45,7 @@ function laden() {
   };
 }
 const S = laden();
-const ansicht = { tab: 'chart', liste: 'positionen', planet: 'Sonne', deutung: 'planeten', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
+const ansicht = { tab: 'chart', liste: 'positionen', planet: 'Sonne', deutung: 'portrait', offen: new Set(), tag: new Date().toLocaleDateString('sv') };
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } };
 const profil = () => S.profile.find(p => p.id === S.aktiv) || BEISPIEL;
 
@@ -66,7 +67,7 @@ const datumText = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { day:
 
 function kopf() {
   const tabs = [['chart', 'compass', 'Chart-Studio'], ['deutung', 'book', 'Deutung'], ['transite', 'orbit', 'Transite'], ['stil', 'spark', 'Stil']];
-  return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#d9b878"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
+  return `<header><div class="marke"><svg width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="10" fill="none" stroke="#c3c9d6"/>${stern(19, 19, 19)}</svg>ASTRALIS</div>
   ${schalter('stufe', [['basis', 'Basis'], ['experte', 'Experte']], S.stufe)}</header>
   <nav role="tablist">${tabs.map(([id, i, t]) => `<button role="tab" data-tab="${id}" aria-selected="${ansicht.tab === id}">${icon(i)}${t}</button>`).join('')}</nav>`;
 }
@@ -80,11 +81,11 @@ function titel(k, text) {
 function listePositionen(k) {
   return k.planeten.map(x => {
     const z = zeichen(x.lon), w = S.stufe === 'experte' ? T.wuerde(x.name, z) : '';
-    return `<button data-planet="${x.name}">${sym(x.sym, '#f0d49a')}<span style="width:92px">${x.name}${x.retro && x.name !== 'Mondknoten' ? ' <span class="zart">℞</span>' : ''}</span>
+    return `<button data-planet="${x.name}">${sym(x.sym, '#e6ebf5')}<span style="width:92px">${x.name}${x.retro && x.name !== 'Mondknoten' ? ' <span class="zart">℞</span>' : ''}</span>
     <span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}</span>${w ? `<span class="chip">${w}</span>` : ''}${x.haus ? `<span class="chip">H${x.haus}</span>` : ''}<span class="wert">${stelle(x.lon)} ›</span></button>`;
   }).join('');
 }
-const listeAspekte = k => k.aspekte.map(a => `<div class="eintrag">${sym(a.a.sym, '#f0d49a')}${sym(a.sym, a.art === 'spannung' ? '#e4687a' : a.art === 'fluss' ? '#7fa8ee' : '#d9b878')}${sym(a.b.sym, '#f0d49a')}<span class="wo">${a.a.name} ${a.name} ${a.b.name}</span><span class="wert">${a.orb.toFixed(1).replace('.', ',')}°</span></div>`).join('') || '<p>Keine engen Aspekte.</p>';
+const listeAspekte = k => k.aspekte.map(a => `<div class="eintrag">${sym(a.a.sym, '#e6ebf5')}${sym(a.sym, a.art === 'spannung' ? '#e4687a' : a.art === 'fluss' ? '#7fa8ee' : '#c3c9d6')}${sym(a.b.sym, '#e6ebf5')}<span class="wo">${a.a.name} ${a.name} ${a.b.name}</span><span class="wert">${a.orb.toFixed(1).replace('.', ',')}°</span></div>`).join('') || '<p>Keine engen Aspekte.</p>';
 const listeHaeuser = k => k.spitzen ? k.spitzen.map((c, i) => {
   const z = zeichen(c);
   return `<button data-haus="${i + 1}"><span style="width:58px">Haus ${i + 1}</span><span class="wo">${sym(ZSYM[z], ELEMENT[z % 4])} ${ZEICHEN[z]}<br><span class="zart">${T.HAUS[i]}</span></span><span class="wert">${stelle(c)} ›</span></button>`;
@@ -106,7 +107,7 @@ const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target=
 const absaetze = t => t.split('\n\n').map(a => `<p>${a}</p>`).join('');
 const FEHLT = '<p class="zart">Dafür habe ich noch keine gelesene Quelle, deshalb steht hier kein Text.</p>';
 
-const deutungReiter = () => `<div class="reiter" role="tablist">${[['planeten', 'Planeten'], ['haeuser', '12 Häuser'], ['analyse', 'Analyse']].map(([id, t]) => `<button role="tab" data-deutung="${id}" aria-selected="${ansicht.deutung === id}">${t}</button>`).join('')}</div>`;
+const deutungReiter = () => `<div class="reiter" role="tablist">${[['portrait', 'Portrait'], ['planeten', 'Planeten'], ['haeuser', '12 Häuser'], ['analyse', 'Analyse']].map(([id, t]) => `<button role="tab" data-deutung="${id}" aria-selected="${ansicht.deutung === id}">${t}</button>`).join('')}</div>`;
 
 function hausKarte(k, i, lang) {
   const nr = i + 1, z = zeichen(k.spitzen[i]), herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
@@ -183,7 +184,100 @@ function analyseAnsicht(k) {
   <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
+// Texte zu einem Planeten im Zeichen und im Haus, mit ihrer Quelle
+function imZeichenText(name, z, lang) {
+  const text = (lang && (LANG[name] || LANG_ZEICHEN[name] || LANG_ZEICHEN2[name]) || IM_ZEICHEN[name] || ZEICHEN_H[name])?.[z];
+  return [text, name === 'Sonne' ? 'leoSonne' : name === 'Mond' ? 'leoMond' : 'heindel'];
+}
+function imHausText(name, i, lang) {
+  if (name === 'Pluto') return [PLUTO_HAUS, 'zain'];
+  if (name === 'Mondknoten') return [KNOTEN_HAUS[i], 'sibly'];
+  return [(lang && (LANG_HAUS[name] || LANG_HAUS2[name]) || HAUS_H[name])?.[i], 'heindel'];
+}
+
+// Gesamtportrait: Kapitel, die die gelesenen Texte nach Lebensthemen zusammenführen
+function portraitAnsicht(k) {
+  const lang = S.stufe === 'experte', l = lang ? 1 : 0;
+  const gezeigt = new Map();
+  let kapitelName = '';
+  const block = (titelText, text, q) => {
+    if (!text) return '';
+    const wo = gezeigt.get(titelText);
+    if (wo) return wo === kapitelName ? '' : `<p class="zart">${titelText}: steht oben unter „${wo}“.</p>`;
+    gezeigt.set(titelText, kapitelName);
+    return `<h3>${titelText}</h3>${absaetze(text)}${quelle(q)}`;
+  };
+  const planet = n => k.planeten.find(x => x.name === n);
+  const zeichenBlock = n => { const x = planet(n); if (!x) return ''; const z = zeichen(x.lon); return block(`${n} in ${ZEICHEN[z]}`, ...imZeichenText(n, z, lang)); };
+  const hausBlock = n => { const x = planet(n); return x?.haus ? block(`${n} im ${x.haus}. Haus`, ...imHausText(n, x.haus - 1, lang)) : ''; };
+  const spitze = nr => {
+    if (!k.spitzen) return '';
+    const z = zeichen(k.spitzen[nr - 1]);
+    return block(`${nr}. Haus (${H.HAUS_NAME[nr - 1]}) in ${ZEICHEN[z]}`, (H.SPITZE[nr] ? H.SPITZE[nr][z] + '\n\n' : '') + H.ZEICHEN_FARBE[z][l], 'leoHaeuser')
+      + k.planeten.filter(x => x.haus === nr).map(x => hausBlock(x.name)).join('');
+  };
+  const aspekt = a => {
+    const x = a.a.name, y = a.b.name, langText = lang ? langAspekt(x, y, a.art) : '';
+    return block(`${x} ${a.name} ${y}`, langText || aspektText(x, y, a.art), langText ? 'heindel' : 'sepharial');
+  };
+  const aspekteVon = (namen, filter = () => true) => k.aspekte.filter(a => (namen.includes(a.a.name) || namen.includes(a.b.name)) && filter(a))
+    .sort((a, b) => a.orb - b.orb).slice(0, lang ? 6 : 3).map(aspekt).join('');
+  const kapitel = (name, inhalt) => {
+    kapitelName = name;
+    const html = inhalt();
+    return html ? `<details data-karte="p-${name}"${ansicht.offen.has('p-' + name) ? ' open' : ''}><summary><b>${name}</b></summary>${html}</details>` : '';
+  };
+  const hart = a => a.winkel === 90 || a.winkel === 180;
+  const herr = k.achsen && T.HERRSCHER[zeichen(k.achsen.asc)];
+
+  const top = P.staerkste(k.planeten, k.achsen, k.aspekte);
+  const b = P.bilanz(k.planeten, k.aspekte);
+  const liste = eintraege => eintraege.slice(0, lang ? 10 : 5).map(e => `<p><span class="stufe" aria-label="Intensität ${e.stufe} von 3">${'●'.repeat(e.stufe)}<i>${'●'.repeat(3 - e.stufe)}</i></span> ${e.titel}</p>`).join('') || '<p class="zart">Nichts Auffälliges.</p>';
+  const { el, qu } = A.verteilung(k.planeten);
+  const vorn = (namen, gruppen) => namen.filter((_, i) => gruppen[i].length === Math.max(...gruppen.map(g => g.length))).join(' und ');
+
+  const teile = [
+    kapitel('Persönlichkeit', () => zeichenBlock('Sonne') + hausBlock('Sonne')
+      + (k.achsen ? block(`Aszendent ${ZEICHEN[zeichen(k.achsen.asc)]}`, ...imZeichenText('Aszendent', zeichen(k.achsen.asc), lang)) : '')
+      + (herr ? hausBlock(herr) : '')),
+    kapitel('Gefühle', () => zeichenBlock('Mond') + hausBlock('Mond') + aspekteVon(['Mond'])),
+    kapitel('Liebe und Intimität', () => zeichenBlock('Venus') + hausBlock('Venus') + zeichenBlock('Mars') + hausBlock('Mars') + spitze(7) + spitze(5) + spitze(8) + aspekteVon(['Venus'])),
+    kapitel('Beruf und Berufung', () => {
+      if (!k.achsen) return zeichenBlock('Saturn') + zeichenBlock('Jupiter');
+      const mc = zeichen(k.achsen.mc);
+      return block(`Medium Coeli in ${ZEICHEN[mc]}`, H.ECKEN[3][l ? 2 : 1] + '\n\n' + H.ZEICHEN_FARBE[mc][l], 'leoHaeuser') + spitze(10) + spitze(6) + hausBlock('Saturn') + hausBlock('Jupiter');
+    }),
+    kapitel('Schattenseiten und Widersprüche', () => aspekteVon(['Sonne', 'Mond', 'Merkur', 'Venus', 'Mars', 'Jupiter', 'Saturn'], hart) + spitze(12)),
+    kapitel('Lebensaufgabe', () => hausBlock('Mondknoten') + zeichenBlock('Saturn') + hausBlock('Saturn') + hausBlock('Sonne')),
+  ].join('');
+
+  return `${titel(k, 'Deutung')}<section class="panel">${deutungReiter()}<div id="portrait">
+  <h2 style="margin-top:14px">Dein Gesamtportrait</h2>
+  ${k.achsen ? '' : '<p class="zart">Ohne Geburtszeit fehlen Aszendent und Häuser.</p>'}
+  <h3>Am stärksten bei dir</h3>${top.map(t => `<p><b>${t.name} in ${ZEICHEN[zeichen(planet(t.name).lon)]}</b> <span class="zart">${t.gruende.join(', ')}</span></p>`).join('')}
+  <p><b>Schwerpunkt:</b> ${vorn(A.ELEMENTE, el)}, ${vorn(A.QUALITAETEN, qu)}</p>
+  <h3>Stärken</h3>${liste(b.gut)}<h3>Herausforderungen</h3>${liste(b.schwer)}
+  <p class="zart">Drei Punkte heißt sehr genau, einer heißt locker. Die Gewichtung ist eine einfache eigene Regel.</p>
+  <h2 style="margin-top:22px">Kapitel</h2><p class="zart">Antippen zum Öffnen. ${lang ? 'Ausführlich.' : 'Kurz. Mehr mit Experte oben.'}</p>${teile}</div>
+  <p style="margin-top:16px"><button class="knopf wein" data-aktion="teilen">Portrait als Text teilen</button></p>
+  <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten nach alten Büchern zusammengefasst. Welche Stellung in welches Kapitel gehört, ist eine eigene Zuordnung. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
+}
+
+async function teilen() {
+  const el = document.getElementById('portrait'), zu = [...el.querySelectorAll('details:not([open])')];
+  zu.forEach(d => { d.open = true; });
+  const text = el.innerText.replace(/Antippen zum Öffnen\. .*\n/, '').replace(/\n{3,}/g, '\n\n');
+  zu.forEach(d => { d.open = false; ansicht.offen.delete(d.dataset.karte); });
+  try {
+    if (navigator.share) return await navigator.share({ title: 'Astralis Gesamtportrait', text });
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = 'astralis-portrait.txt'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
 function deutungAnsicht(k) {
+  if (ansicht.deutung === 'portrait') return portraitAnsicht(k);
   if (ansicht.deutung === 'analyse') return analyseAnsicht(k);
   if (ansicht.deutung === 'haeuser') return haeuserAnsicht(k);
   const namen = k.planeten.map(x => x.name).concat(k.achsen ? ['Aszendent'] : []);
@@ -397,6 +491,7 @@ document.addEventListener('click', e => {
     if (b.textContent !== 'Wirklich löschen?') { b.textContent = 'Wirklich löschen?'; return; }
     S.profile = S.profile.filter(p => p.id !== d.loesche); S.aktiv = 'beispiel'; sichern(); zeichnen(); return profilDialog();
   }
+  else if (d.aktion === 'teilen') return teilen();
   else if (d.aktion === 'profile') return profilDialog();
   else if (d.aktion === 'neu') return formular();
   else if (d.aktion === 'suche') return ortSuche();
@@ -408,7 +503,7 @@ document.addEventListener('click', e => {
   sichern(); zeichnen();
 });
 document.addEventListener('toggle', e => {
-  const nr = +e.target.dataset?.karte;
+  const roh = e.target.dataset?.karte, nr = +roh || roh;
   if (nr) ansicht.offen[e.target.open ? 'add' : 'delete'](nr);
 }, true);
 document.addEventListener('change', e => {

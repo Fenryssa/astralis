@@ -1,7 +1,7 @@
 // Das Horoskoprad als SVG, plus kleine Symbole
 import { mod, ZSYM } from './astro.js';
 
-const GOLD = '#d9b878';
+const GOLD = '#c3c9d6';
 export function stern(x, y, r, o = 1) {
   const p = Array.from({ length: 16 }, (_, i) => {
     const a = i * Math.PI / 8, k = i % 2 ? r * 0.16 : i % 4 ? r * 0.55 : r;
@@ -38,7 +38,7 @@ export function rad(k, opt) {
     for (let i = 0; i < 12; i++) {
       const c1 = k.spitzen[i];
       linie(pt(c1, R * 0.47), pt(c1, R * 0.785), GOLD, 0.6, 0.3);
-      text(pt(c1 + mod(k.spitzen[(i + 1) % 12] - c1) / 2, R * 0.518), String(i + 1), 8.5, '#c9ad78');
+      text(pt(c1 + mod(k.spitzen[(i + 1) % 12] - c1) / 2, R * 0.518), String(i + 1), 8.5, '#aab1c2');
     }
     const { asc, mc } = k.achsen;
     for (const [l, n] of [[asc, 'AC'], [asc + 180, 'DC'], [mc, 'MC'], [mc + 180, 'IC']]) { linie(pt(l, R * 0.47), pt(l, R + 5), GOLD, 1.4, 0.95); text(pt(l, R + 13), n, 10, GOLD); }
@@ -58,10 +58,10 @@ export function rad(k, opt) {
   }
   sortiert.forEach((p, i) => {
     const wo = pos[i] + basis;
-    punkt(pt(p.lon, R * 0.47), 2.4, '#f0d49a');
-    linie(pt(p.lon, R * 0.785), pt(p.lon, R * 0.755), '#f4ead2', 1.3, 1); linie(pt(p.lon, R * 0.755), pt(wo, R * 0.735), GOLD, 0.5, 0.6);
-    text(pt(wo, R * 0.69), p.sym, 18, '#f6ecd4');
-    if (opt.grade) text(pt(wo, R * 0.608), Math.floor(mod(p.lon) % 30) + '°', 8.5, '#b9a987');
+    punkt(pt(p.lon, R * 0.47), 2.4, '#e6ebf5');
+    linie(pt(p.lon, R * 0.785), pt(p.lon, R * 0.755), '#e9edf5', 1.3, 1); linie(pt(p.lon, R * 0.755), pt(wo, R * 0.735), GOLD, 0.5, 0.6);
+    text(pt(wo, R * 0.69), p.sym, 18, '#edf0f8');
+    if (opt.grade) text(pt(wo, R * 0.608), Math.floor(mod(p.lon) % 30) + '°', 8.5, '#a4a9b6');
   });
   return h + '</svg>';
 }
