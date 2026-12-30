@@ -1,8 +1,7 @@
 import * as astro from './astro.js';
 import { rad, stern, icon } from './rad.js';
 import * as T from './texte.js';
-import { ASZENDENT, IM_ZEICHEN, IM_HAUS } from './deutungen.js';
-import { aspektText, transitText } from './verbindungen.js';
+import { QUELLEN, IM_ZEICHEN, SCHLAGWORT, TRANSITE, aspektText } from './deutungen.js';
 
 const { ZEICHEN, ZSYM, mod, gradText } = astro;
 const ELEMENT = ['#e98f84', '#93cba8', '#e8c675', '#8fb4ee'];
@@ -90,30 +89,34 @@ function chartAnsicht(k) {
   <section class="panel"><div class="reiter" role="tablist">${[['positionen', 'Positionen'], ['aspekte', 'Aspekte'], ['haeuser', 'Häuser']].map(([id, t]) => `<button role="tab" data-liste="${id}" aria-selected="${ansicht.liste === id}">${t}</button>`).join('')}</div><div class="liste">${listen[ansicht.liste](k)}</div></section>`;
 }
 
+const quelle = q => `<p class="zart">Quelle: <a href="${QUELLEN[q].url}" target="_blank" rel="noopener">${QUELLEN[q].text}</a></p>`;
+const FEHLT = '<p class="zart">Dafür habe ich noch keine gelesene Quelle, deshalb steht hier kein Text.</p>';
+
 function deutungAnsicht(k) {
   const namen = k.planeten.map(x => x.name).concat(k.achsen ? ['Aszendent'] : []);
   if (!namen.includes(ansicht.planet)) ansicht.planet = 'Sonne';
   const istAsz = ansicht.planet === 'Aszendent';
-  const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc, haus: 1 } : k.planeten.find(y => y.name === ansicht.planet);
-  const z = zeichen(x.lon), thema = istAsz ? 'dein Auftreten und wie du Neuem begegnest' : T.THEMA[x.name];
-  const modern = `<h3>Modern westlich</h3><p>${istAsz ? ASZENDENT[z] : IM_ZEICHEN[x.name][z]}</p>
-    ${x.haus && !istAsz ? `<h3>Im ${x.haus}. Haus · ${T.HAUS[x.haus - 1]}</h3><p>${IM_HAUS[x.name][x.haus - 1]}</p>` : ''}`;
-  const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
-  let hell = `<h3>Hellenistisch</h3><p>${herr} regiert das Zeichen ${ZEICHEN[z]}.`;
-  if (k.achsen) {
-    const hausGz = astro.haus(h.lon, astro.ganzzeichen(k.achsen));
-    hell += ` Im Ganzzeichensystem steht ${herr} im ${hausGz}. Haus (${T.HAUS[hausGz - 1]}).`;
+  const x = istAsz ? { name: 'Aszendent', lon: k.achsen.asc } : k.planeten.find(y => y.name === ansicht.planet);
+  const z = zeichen(x.lon);
+  const imZeichen = IM_ZEICHEN[x.name];
+  let html = `<h3>Im Zeichen</h3>${imZeichen ? `<p>${imZeichen[z]}</p>${quelle(x.name === 'Sonne' ? 'leoSonne' : 'leoMond')}` : FEHLT}`;
+  if (x.haus) {
+    const wort = SCHLAGWORT[x.name];
+    html += `<h3>Im ${x.haus}. Haus</h3>` + (wort ? `<p>Bereich des Hauses: ${T.HAUS[x.haus - 1]}.<br>Was ${x.name} dorthin bringt: ${wort}.</p>${quelle('sepharial')}` : FEHLT);
   }
-  hell += '</p>';
-  if (!istAsz && ['Sonne', 'Mond', 'Merkur', 'Venus', 'Mars', 'Jupiter', 'Saturn'].includes(x.name)) hell += `<p>${T.WUERDE_TEXT[T.wuerde(x.name, z)]}</p>`;
-  if (k.achsen) hell += `<p>Dein Horoskop ist ein ${mod(k.planeten[0].lon - k.achsen.asc) >= 180 ? 'Taghoroskop' : 'Nachthoroskop'}.</p>`;
+  const herr = T.HERRSCHER[z], h = k.planeten.find(y => y.name === herr);
+  html += `<h3>Herrscher</h3><p>${herr} regiert das Zeichen ${ZEICHEN[z]}.`;
+  if (k.achsen) html += ` Im Ganzzeichensystem steht ${herr} im ${astro.haus(h.lon, astro.ganzzeichen(k.achsen))}. Haus.`;
+  html += `</p>${istAsz ? '' : `<p>${T.WUERDE_TEXT[T.wuerde(x.name, z)]}</p>`}${quelle('sepharial')}`;
   const nah = k.aspekte.filter(a => a.a.name === x.name || a.b.name === x.name);
+  if (nah.length) html += '<h3>Aspekte</h3>' + nah.map(a => {
+    const o = a.a.name === x.name ? a.b : a.a, text = aspektText(x.name, o.name, a.art);
+    return `<p><b>${a.name} ${o.name}</b>${S.stufe === 'experte' ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}<br>${text || '<span class="zart">Noch ohne Quelle.</span>'}</p>`;
+  }).join('') + quelle('sepharial');
   return `${titel(k, 'Deutung')}<section class="panel">
   <label for="wahl">Was möchtest du deuten?</label><select id="wahl">${namen.map(n => `<option${n === x.name ? ' selected' : ''}>${n}</option>`).join('')}</select>
-  <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''} · symbolische Deutung</p>
-  ${S.schule === 'klassisch' ? hell + modern : modern + hell}
-  ${nah.length ? `<h3>Verbindungen</h3>${nah.map(a => { const o = a.a.name === x.name ? a.b : a.a; return `<p><b>${a.name} ${o.name}</b>${S.stufe === 'experte' ? ` <span class="zart">Orb ${a.orb.toFixed(1).replace('.', ',')}°</span>` : ''}<br>${aspektText(x.name, o.name, a.art) || `${thema} begegnet hier: ${T.THEMA[o.name]}.`}</p>`; }).join('')}` : ''}
-  <p class="zart" style="margin-top:18px">Positionen berechnet mit Astronomy Engine. Deutungen sind keine wissenschaftlichen Aussagen.</p></section>`;
+  <h2 style="margin-top:16px">${x.name} in ${ZEICHEN[z]}</h2><p class="zart">${stelle(x.lon)}${x.haus ? ' · Haus ' + x.haus : ''}</p>${html}
+  <p class="zart" style="margin-top:18px">Die Texte sind in eigenen Worten stark gekürzt nach alten Büchern. Deren Aussagen zu Tod, Krankheit und Unglück sind weggelassen. Astrologie ist keine Wissenschaft.</p></section>`;
 }
 
 function transitAnsicht(k) {
@@ -126,7 +129,11 @@ function transitAnsicht(k) {
   }
   treffer.sort((a, b) => a.orb - b.orb);
   return `${titel(k, 'Transite')}<section class="panel"><label for="tag" style="margin-top:0">Datum (12:00 Uhr Ortszeit)</label><input id="tag" type="date" value="${ansicht.tag}" min="1800-01-01" max="2200-12-31">
-  <h2 style="margin-top:18px">Persönliche Impulse</h2>${treffer.map(a => `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3><p>${transitText(a.t.name, a.n.name)} <span class="zart">${T.TRANSIT[a.name]}.</span>${a.n.haus ? ` Spürbar vielleicht bei: ${T.HAUS[a.n.haus - 1]}.` : ''}</p>`).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
+  <h2 style="margin-top:18px">Transite</h2>${treffer.map(a => {
+    // Sepharial beschreibt den Übergang (Konjunktion) über den Geburtsplaneten
+    const text = a.winkel === 0 ? TRANSITE[`${a.t.name}-${a.n.name}`] : '';
+    return `<h3>${a.t.name} ${a.name} Radix-${a.n.name} <span class="zart">${a.orb.toFixed(1).replace('.', ',')}°</span></h3>${text ? `<p>Laut Quelle: ${text}</p>${quelle('sepharial')}` : '<p class="zart">Noch ohne Quelle.</p>'}`;
+  }).join('') || '<p>An diesem Tag gibt es keinen engen Transit.</p>'}</section>`;
 }
 
 let K;

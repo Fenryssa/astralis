@@ -52,3 +52,4 @@ dialog::backdrop{background:#02030acc}
 .treffer button{display:block;width:100%;text-align:left;border-bottom:1px solid #ffffff14}
 @media(max-width:360px){.marke{font-size:20px;letter-spacing:3px}.liste .chip{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a{color:var(--hell)}
